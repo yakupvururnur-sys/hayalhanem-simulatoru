@@ -5,15 +5,15 @@ W3=(1,1,1);BK=(.022,.022,.025);WARM=(1,.80,.55)
 def mats():
     mat('plaster',**{**tx('painted_plaster_wall'),'d':PH+'/t/duvar_d.png'},col=(1.15,1.15,1.15),tile=2.2,nstr=.7)
     mat('concrete',**{**tx('concrete_wall_008'),'d':PH+'/t/beton_d.png'},col=(1,1,1),tile=2.6,nstr=1.,rmul=.9)
-    mat('leather',**tx('fabric_leather_01'),col=(1.05,.74,.56),tile=.75,nstr=.9,rmul=.72)
-    mat('wood',**tx('oak_wood_planks'),col=(.80,.60,.44),tile=1.5,nstr=.6,rmul=.85)
+    mat('leather',**tx('fabric_leather_01'),col=(1.18,.96,.78),tile=.75,nstr=.9,rmul=.72)
+    mat('wood',**tx('oak_wood_planks'),col=(.74,.62,.52),tile=1.5,nstr=.6,rmul=.85)
     mat('walnut',**tx('fine_grained_wood'),col=(1.9,1.55,1.25),tile=.9,nstr=.5)
     mat('fabric',**tx('poly_wool_herringbone'),col=(1.5,1.5,1.52),tile=.32,nstr=1.)
     mat('knit',**tx('knitted_fleece'),col=(1,1,1),tile=.35)
     mat('carpet',d=PH+'/t/carpet_d.png',nor=PH+'/t/carpet_n.png',r=None,rough=.96,tile=.5,spec=.15)
     mat('black',col=W3,rough=.42,spec=.5);mat('matte',col=W3,rough=.8);mat('gloss',col=W3,rough=.16);mat('steel',col=(.55,.55,.57),rough=.32,metal=1);mat('chrome',col=(.78,.78,.80),rough=.12,metal=1)
     mat('glassy',col=(.9,.95,.95),rough=.03,glass=1);mat('tea',col=(.42,.045,.008),rough=.05)
-    mat('lampday',col=(1,.95,.88),emit=16.);mat('ledwarm',col=(1,.72,.38),emit=7.);mat('ledcool',col=(.55,.75,1),emit=3.);mat('ledneon',col=(1,.30,.05),emit=5.)
+    mat('lampday',col=(1,.95,.88),emit=16.);mat('ledwarm',col=(1,.66,.30),emit=5.);mat('lampofis',col=(1,.94,.86),emit=42.);mat('ledcool',col=(.55,.75,1),emit=3.);mat('ledneon',col=(1,.30,.05),emit=5.)
     for s in('edit','grade','tube','board','campus','tv'):mat('scr_'+s,d=f'{PH}/scr/{s}.jpg',col=W3,rough=.2,emit=0 if s in('board','campus') else 1.4)
 def hexfloor(x0,x1,z0,z1,orange):
     """karo halı: altıgenler üç eşkenar dörtgene bölünür, her parçanın dokuma yönü ve tonu farklı"""
@@ -66,7 +66,7 @@ def radiator(x,w=1.5):
     c=(.74,.74,.72);n=int(w/.045)
     for zz in(.045,.115):
         bm=bmesh.new();P=[]
-        for i in range(n*6+1):t=i/6;d=.007*max(-1,min(1,2.2*math.cos(2*PI*t)));P.append([bm.verts.new((x-w/2+w*i/(n*6),y,zz+d*(1 if zz>.08 else -1))) for y in(.153,.25,.45,.62,.733)])
+        for i in range(n*6+1):t=i/6;d=.0045*max(-1,min(1,2.2*math.cos(2*PI*t)));P.append([bm.verts.new((x-w/2+w*i/(n*6),y,zz+d*(1 if zz>.08 else -1))) for y in(.153,.25,.45,.62,.733)])
         for a,b in zip(P,P[1:]):
             for q in range(4):bm.faces.new((a[q],b[q],b[q+1],a[q+1]) if zz>.08 else (a[q],a[q+1],b[q+1],b[q]))
         bm.normal_update();up=1 if zz>.08 else -1
@@ -106,7 +106,7 @@ def monitor(scr,w=.60,h=.345,curve=0,y=.75,dz=0):
         if not uvs:boxuv(me,1)
         paint(me,W3 if uvs else k['tint']);return obj('scr',me,lm,30)
     b=.007;grid(-w/2+b,w/2-b,cy+.014,cy+h-b,.0122+dz,scr,True);o=grid(-w/2,w/2,cy,cy+h,.012+dz,'black');q=o.modifiers.new('s','SOLIDIFY');q.thickness=.014;q.offset=-1
-    cushion(w*.62,h*.62,.036,'black',0,cy+h*.19,-curve*.8-.017+dz,r=.016,puff=(0,0,.006),wr=0,cut=6,lm=0,**k)
+    cushion(w*.62,h*.62,.036,'black',0,cy+h*.19,-curve-.022+dz,r=.016,puff=(0,0,.006),wr=0,cut=6,lm=0,**k)
     cbox(0,cy+h*.30,-curve*.8-.045+dz,.075,.075,.03,'black',bev=.006,**k,lm=0);box(-.022,.022,y+.01,cy+h*.52,-curve*.8-.074+dz,-curve*.8-.056+dz,'black',bev=.004,**k,lm=.4);cbox(0,y,-curve*.8-.03+dz,.25,.012,.19,'black',bev=.005,seg=3,**k,lm=1.)
     tube([(0,y+.10,-curve*.8-.08+dz),(.03,y+.02,-.12+dz),(.04,y+.004,-.2+dz),(.05,y+.004,-.30+dz)],.003,'matte',tint=(.02,.02,.02),seg=6)
 def keyboard(rgb=False,w=.43):
@@ -279,7 +279,7 @@ def office():
     for a,b in WINS:window(a,b,'roll')
     radiator(2.0);radiator(5.0);skirt(0,7,0,1);skirt(0,.64,6,-1);skirt(1.76,7,6,-1);box(6.972,6.986,0,.085,0,6,'black',bev=.003,tint=(.045,.046,.05),lm=.7)
     for x,z in((2,1.9),(5,1.9),(2,4.3),(5,4.3)):
-        box(x-.75,x+.75,2.62,2.70,z-.055,z+.055,'black',bev=.006,tint=BK,lm=.6);box(x-.735,x+.735,2.612,2.622,z-.044,z+.044,'lampday',bev=0,lm=0)
+        box(x-.75,x+.75,2.62,2.70,z-.055,z+.055,'black',bev=.006,tint=BK,lm=.6);box(x-.735,x+.735,2.612,2.622,z-.044,z+.044,'lampofis',bev=0,lm=0)
         for s in(-.6,.6):tube([(x+s,2.70,z),(x+s,3.0,z)],.0022,'steel',curve=False,seg=6)
         cyl(x-.6,2.985,z,.035,.015,'black',tint=BK)
     outlet(3.4,.28,.001,0);outlet(3.5,.28,.001,0);outlet(2.6,.28,5.999,PI)

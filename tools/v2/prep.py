@@ -18,7 +18,7 @@ for o in O:
         bm.to_mesh(me);bm.free()
     if mw.determinant()<0:me.flip_normals()
     c=np.empty(len(me.vertices)*3,'f');me.vertices.foreach_get('co',c);c=c.reshape(-1,3);lm=o['lm'];n=bpy.data.objects.new('g',me);bpy.context.scene.collection.objects.link(n)
-    em=any(MATS[m.name]['emit'] or MATS[m.name]['glass'] for m in me.materials);k=0 if lm<=0 or em else (1 if c[:,0].mean()>0 else 2);n['d']=float(lm);n['fl']=1 if o.name.startswith('floor') else 0;L[k].append(n);bpy.data.objects.remove(o)
+    em=any(MATS[m.name]['emit'] or MATS[m.name]['glass'] for m in me.materials);k=0 if lm<=0 or em else (1 if c[:,0].mean()>0 else 2);n['d']=float(lm);n['fl']=1 if o.name.startswith('floor') else 0;n['bx']=1 if o.name.startswith('box') else 0;L[k].append(n);bpy.data.objects.remove(o)
 import collections;CT=collections.Counter()
 for o in L[0]:
     for p in o.data.polygons:CT[o.data.materials[p.material_index].name]+=len(p.vertices)-2
@@ -35,7 +35,7 @@ for k in(0,1,2):
             if a.name=='Col':me.color_attributes.active_color=a
     if k:
         for o in L[k]:
-            me=o.data;sel([o]);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');(bpy.ops.uv.cube_project(cube_size=1) if o['fl'] else bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=0,scale_to_bounds=False,area_weight=0));bpy.ops.object.mode_set(mode='OBJECT')
+            me=o.data;sel([o]);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');(bpy.ops.uv.cube_project(cube_size=1) if o['fl'] or o['bx'] else bpy.ops.uv.smart_project(angle_limit=math.radians(66),island_margin=0,scale_to_bounds=False,area_weight=0));bpy.ops.object.mode_set(mode='OBJECT')
             n=len(me.loops);uv=np.empty(n*2,'f');U=me.uv_layers['LM'];U.data.foreach_get('uv',uv);me.calc_loop_triangles();t=np.empty(len(me.loop_triangles)*3,'i');me.loop_triangles.foreach_get('loops',t);w=uv.reshape(-1,2)[t.reshape(-1,3)];p,q=w[:,1]-w[:,0],w[:,2]-w[:,0];a=np.abs(p[:,0]*q[:,1]-p[:,1]*q[:,0]).sum()/2;A=sum(p.area for p in me.polygons)
             uv*=math.sqrt(A/max(a,1e-12))*o['d']*.02;U.data.foreach_set('uv',uv)
     sel(L[k]);bpy.ops.object.join();j=bpy.context.view_layer.objects.active;j.name=f'J{k}'

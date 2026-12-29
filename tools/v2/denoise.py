@@ -11,7 +11,7 @@ def cover(k,N):
     return np.load(p)
 W=os.environ['WORK'];D=os.path.dirname(pyoidn.__file__)+'/oidn';B=D+'/bin/oidnDenoise'
 os.chmod(B,0o755)
-for n in sys.argv[1:]:
+for n in sys.argv[1:] if __name__=='__main__' else []:
     a=np.load(f'{W}/{n}.npy').astype('<f4');h,w=a.shape[:2]
     # boş (siyah) aralıkları komşu ışıkla doldur ki kenarlar kararmasın
     m=cover(n[-1],w);f=a*m[...,None];mm=m.copy()

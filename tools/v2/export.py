@@ -40,6 +40,12 @@ if BK: # kitap kapakları tek dokuda
             r=np.full((Z,Z),.6) if not m['r'] else np.asarray(Image.open(m['r']).convert('RGB').resize((Z,Z),3),'f4')[...,1 if m.get('arm') else 0]/255
             a=np.asarray(Image.open(m['n']).convert('RGB').resize((Z,Z),3)).copy();a[...,2]=(r*.47*255).astype('u1');B.paste(Image.fromarray(a),b)
     A.save(W+'/bk_d.png');B.save(W+'/bk_n.png');A.save(f'{OUT}/t/999c.webp',quality=90);B.save(f'{OUT}/t/999n.webp',quality=90)
+def lift(P,tl,a):
+    # yastığa gömülü biye gibi yarı kapalı köşeler kararmasın: komşusundan ışık al
+    _,iv=np.unique(np.round(P*4000).astype('i4'),axis=0,return_inverse=True);iv=iv.ravel();n=iv.max()+1;c=np.bincount(iv,minlength=n);v=np.stack([np.bincount(iv,a[:,i],n)/c for i in range(3)],1);t=iv[tl];e=np.concatenate([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]);dg=np.maximum(np.bincount(e.ravel(),minlength=n),1);v0=v
+    for _ in range(5):
+        m=np.stack([(np.bincount(e[:,0],v[e[:,1],i],n)+np.bincount(e[:,1],v[e[:,0],i],n))/dg for i in range(3)],1);v=np.maximum(v,.82*m)
+    return np.maximum(a,v[iv])
 def smooth(P,N,d,l,u):
     # aynı köşe ve yöndeki ışığı ortala: hem gürültü hem köşe sayısı azalır
     key=np.concatenate([np.round(P*2000),np.round(N*3)],1).astype('i4');_,inv,cnt=np.unique(key,axis=0,return_inverse=True,return_counts=True);inv=inv.ravel()
@@ -51,7 +57,7 @@ for k in(0,1,2):
     co=np.empty(len(me.vertices)*3,'f');me.vertices.foreach_get('co',co);co=co.reshape(-1,3);vi=g(me.loops,'vertex_index',1,'i')[:,0];P=co[vi];Q=lambda a:np.stack([a[:,0],a[:,2],-a[:,1]],1);P=Q(P);N=Q(g(me.corner_normals,'vector',3))
     ta=Q(g(me.loops,'tangent',3)) if any(len(p.vertices)<5 for p in me.polygons) else N*0;bs=g(me.loops,'bitangent_sign',1)[:,0]
     uv=g(me.uv_layers['UV'].data,'uv',2);lu=g(me.uv_layers['LM'].data,'uv',2);cl=g(me.color_attributes['Col'].data,'color',4)[:,:3]
-    if k==0:s0,b0,l0,u0=(ld(f'{W}/{p}0.npy') for p in('sky','bounce','lamp','sun'));day=enc(s0+b0);la=enc(l0);su=np.clip(u0.mean(1)/8.,0,1);lu=lu*0-1;su,day,la=smooth(P,N,s0+b0,l0,u0)
+    if k==0:s0,b0,l0,u0=(ld(f'{W}/{p}0.npy') for p in('sky','bounce','lamp','sun'));day=enc(s0+b0);la=enc(l0);su=np.clip(u0.mean(1)/8.,0,1);lu=lu*0-1;q_=np.empty(len(me.loop_triangles)*3,'i');me.loop_triangles.foreach_get('loops',q_);q_=q_.reshape(-1,3);su,day,la=smooth(P,N,lift(P,q_,np.minimum(s0+b0,16)),lift(P,q_,np.minimum(l0,16)),u0)
     else:day=la=np.zeros((L,3),'f');su=np.zeros(L,'f')
     tl=np.empty(len(me.loop_triangles)*3,'i');me.loop_triangles.foreach_get('loops',tl);tl=tl.reshape(-1,3);mi=np.empty(len(me.loop_triangles),'i');me.loop_triangles.foreach_get('material_index',mi)
     ml=np.empty(L,'i');ml[tl]=mi[:,None];uv=uv.copy()
