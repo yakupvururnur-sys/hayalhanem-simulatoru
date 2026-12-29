@@ -12,6 +12,10 @@ def halı(n=1024,rows=52,loops=96):
     c=np.stack([d]*3,-1)*(1+.05*(r.random((rows,loops,3))[ri,li]-.5)*2);Image.fromarray((np.clip(c,0,1)**(1/2.2)*255).astype('u1')).save(P+'/t/carpet_d.png')
     s=5.5;gx=(np.roll(h,-1,1)-np.roll(h,1,1))*s;gy=(np.roll(h,-1,0)-np.roll(h,1,0))*s;nn=np.stack([-gx,gy,np.ones_like(h)],-1);nn/=np.linalg.norm(nn,axis=-1,keepdims=True);Image.fromarray(((nn*.5+.5)*255).astype('u1')).save(P+'/t/carpet_n.png')
 halı()
+def notr(k,o,ort,kon):# duvar dokusunu nötr renge ve hedef parlaklığa çek
+    a=(np.asarray(Image.open(f'{P}/t/{k}_d.jpg').convert('RGB'),'f4')/255)**2.2;m=a.mean((0,1));l=(a/m).mean(2,keepdims=True);c=(a/m)*.35+l*.65
+    Image.fromarray((np.clip((1+(c-1)*kon)*np.array(ort),0,1)**(1/2.2)*255).astype('u1')).save(f'{P}/t/{o}_d.png')
+notr('painted_plaster_wall','duvar',(.60,.595,.58),.55);notr('concrete_wall_008','beton',(.40,.405,.41),.85)
 F=lambda s,b=1:ImageFont.truetype(next(p for p in(f'/usr/share/fonts/truetype/dejavu/DejaVuSans{"-Bold" if b else ""}.ttf',)if os.path.exists(p)),s)
 def shot(i,w,h):
     p=f'{P}/scr/src{i}.png'

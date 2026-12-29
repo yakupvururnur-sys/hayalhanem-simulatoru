@@ -9,7 +9,7 @@ void main(){vec4 t=uFg.x>0?texture(uAl,U):vec4(1);if((uFg.w&1)>0&&t.a<.42)discar
  if(uFg.y>0){vec3 m=texture(uNm,U).rgb;vec2 q=(m.xy*255.-128.)/127.*uMc.a;vec3 tt=T.xyz-n*dot(T.xyz,n);float l=dot(tt,tt);if(l>.01){tt/=sqrt(l);vec3 b=cross(n,tt)*(T.w<0.?-1.:1.);n=normalize(tt*q.x+b*q.y+n*sqrt(max(1.-dot(q,q),.05)));}ro=(m.b<.5?m.b/.47:(m.b-.53)/.47)*uMt.y;if(m.b>.51)me=1.;}
  ro=clamp(ro,.05,1.);{vec3 a=dFdx(n),b=dFdy(n);ro=sqrt(sqrt(clamp(ro*ro*ro*ro+min((dot(a,a)+dot(b,b))*.5,.18),0.,1.)));}
  vec3 d,a;float s;if(uFg.z>0){d=texture(uDM,L).rgb;a=texture(uLp,L).rgb;s=texture(uSu,L).r;}else{d=D.rgb;a=A;s=D.a;}
- vec3 irr=K*16.*(d*d*uDay+a*a*mix(.02,1.,uLamp))+vec3(.004,.005,.008);
+ vec3 irr=K*16.*(d*d*uDay*2.1+a*a*mix(.02,1.,uLamp)*1.5)+vec3(.004,.005,.008);
  vec3 v=normalize(uEye-P);float g0=max(dot(ng,uSun),.12),g1=max(dot(n,uSun),0.);float ps=uPS>.5&&s>.01?1.-shadow(P,ng):0.;float sv=s*8./.787*K*(uSunC.x/9.5)*(1.-ps);vec3 SC=vec3(1.,.80,.56);
  vec3 sun=SC*sv*clamp(g1/g0,0.,1.7);if((uFg.w&1)>0)sun=SC*sv*.8;
  float nv=clamp(dot(n,v),.02,1.);vec3 F0=mix(vec3(.04),al,me);vec4 r4=ro*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a4=min(r4.x*r4.x,exp2(-9.28*nv))*r4.x+r4.y;vec2 AB=vec2(-1.04,1.04)*a4+r4.zw;

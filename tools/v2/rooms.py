@@ -3,8 +3,8 @@ from kit import *
 random.seed(5);H=3.;PI=math.pi
 W3=(1,1,1);BK=(.022,.022,.025);WARM=(1,.80,.55)
 def mats():
-    mat('plaster',**tx('painted_plaster_wall'),col=(2.0,2.0,2.0),tile=2.2,nstr=.7)
-    mat('concrete',**tx('concrete_wall_008'),col=(1.25,1.30,1.42),tile=2.6,nstr=1.,rmul=.9)
+    mat('plaster',**{**tx('painted_plaster_wall'),'d':PH+'/t/duvar_d.png'},col=(1.15,1.15,1.15),tile=2.2,nstr=.7)
+    mat('concrete',**{**tx('concrete_wall_008'),'d':PH+'/t/beton_d.png'},col=(1,1,1),tile=2.6,nstr=1.,rmul=.9)
     mat('leather',**tx('fabric_leather_01'),col=(1.05,.74,.56),tile=.75,nstr=.9,rmul=.72)
     mat('wood',**tx('oak_wood_planks'),col=(.80,.60,.44),tile=1.5,nstr=.6,rmul=.85)
     mat('walnut',**tx('fine_grained_wood'),col=(1.9,1.55,1.25),tile=.9,nstr=.5)
@@ -66,8 +66,9 @@ def radiator(x,w=1.5):
     c=(.74,.74,.72);n=int(w/.045)
     for zz in(.045,.115):
         bm=bmesh.new();P=[]
-        for i in range(n*6+1):t=i/6;d=.007*max(-1,min(1,2.2*math.cos(2*PI*t)));P.append([bm.verts.new((x-w/2+w*i/(n*6),y,zz+d*(1 if zz>.08 else -1))) for y in(.14,.74)])
-        for a,b in zip(P,P[1:]):bm.faces.new((a[0],b[0],b[1],a[1]) if zz>.08 else (a[0],a[1],b[1],b[0]))
+        for i in range(n*6+1):t=i/6;d=.007*max(-1,min(1,2.2*math.cos(2*PI*t)));P.append([bm.verts.new((x-w/2+w*i/(n*6),y,zz+d*(1 if zz>.08 else -1))) for y in(.153,.25,.45,.62,.733)])
+        for a,b in zip(P,P[1:]):
+            for q in range(4):bm.faces.new((a[q],b[q],b[q+1],a[q+1]) if zz>.08 else (a[q],a[q+1],b[q+1],b[q]))
         bm.normal_update();up=1 if zz>.08 else -1
         if sum(f.normal.z for f in bm.faces)*up<0:bmesh.ops.reverse_faces(bm,faces=bm.faces)
         fin(bm,'rad','gloss',c,0,smooth=50)

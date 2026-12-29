@@ -94,7 +94,7 @@ void main(){vec3 n=normalize(N);float ro=.55,f0=.035;vec3 al=uPal[0];vec3 r=R;fl
  O=fin(lit(P,n,al,irr,ro,f0,0.),0.);})";
 static const char*VS_F=HDR "out vec2 V;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);V=p*.5+.5;gl_Position=vec4(p,1.,1.);}";
 static const char*FS_S=R"(in vec2 V;uniform vec3 uF,uR,uU;uniform sampler2D uBD,uBN;uniform float uV2;out vec4 O;void main(){vec2 p=V*2.-1.;vec3 d=normalize(uF+uR*p.x+uU*p.y);
- if(uV2>.5){vec2 q=vec2(atan(d.x,-d.z)/3.14159+.5,1.-clamp((asin(d.y)+.6109)/1.0472,.002,.998));vec3 a=pow(textureLod(uBD,q,0.).rgb,vec3(2.2)),b=pow(textureLod(uBN,q,0.).rgb,vec3(2.2));float g=1.-uDay,k=clamp(g*2.,0.,1.)*clamp(uDay*3.,0.,1.);a*=mix(vec3(1),vec3(1.25,.62,.36),k*.8);vec3 c=a*uDay*uDay*2.3+b*g*1.2;O=fin(c/uExp,0.);return;}
+ if(uV2>.5){vec2 q=vec2(atan(d.x,-d.z)/3.14159+.5,1.-clamp((asin(d.y)+.6109)/1.0472,.002,.998));vec3 a=pow(textureLod(uBD,q,0.).rgb,vec3(2.2)),b=pow(textureLod(uBN,q,0.).rgb,vec3(2.2));float g=1.-uDay,k=clamp(g*2.,0.,1.)*clamp(uDay*3.,0.,1.);a*=mix(vec3(1),vec3(1.25,.62,.36),k*.8);vec3 c=a*uDay*uDay*1.25+b*g*1.2;O=fin(c/uExp,0.);return;}
  float t=clamp(d.y*1.6+.1,0.,1.);float ng=1.-uDay,du=clamp(ng*2.,0.,1.)*clamp(uDay*3.,0.,1.);vec3 c=mix(vec3(2.7,2.6,2.5),vec3(1.0,1.6,2.7),t);
  float sd=max(dot(d,uSun),0.);if(uOut>.5||uLv<0.)c+=vec3(9.,7.,4.)*pow(sd,900.)*8.*uDay+vec3(1.6,1.1,.6)*pow(sd,12.)*uDay;
  float cl=fbm(d.xz/max(d.y+.12,.05)*1.2+uTime*.004);c=mix(c,vec3(3.1),smoothstep(.45,.7,cl)*smoothstep(.0,.25,d.y)*.8);
