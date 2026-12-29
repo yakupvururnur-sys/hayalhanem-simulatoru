@@ -80,7 +80,7 @@ for k in(0,1,2,3,*ES['dyn']):
          if k==0:t=t[(P[t[:,0],0]<-100)==bool(z_)]
          if not len(t):continue
          M=MT[n];u,inv=np.unique(V[t.ravel()],return_inverse=True);VB.append(u);IB.append((inv+nv).astype('<u4'));ti,f=tex(n,M) if m<1000 else (999,[1,1]);kd=1 if n=='scr_tv' else 0
-         (MB[k] if dy else BT).append(dict(n=n,o=ni,c=len(inv),t=ti,f=f,col=M['col'],ro=M['rough']*(1 if not M['r'] else 1),rm=M['rmul'] if M['r'] else M['rough'],me=M['metal'],e=M['emit'],g=M['glass'],a=M['alpha'],ns=M['nstr'],tv=kd,z=z_,k=-1 if dy else k,s=1 if M['tile']!=1 or n in('plaster','concrete') else 0));nv+=len(u);ni+=len(inv)
+         (MB[k] if dy else BT).append(dict(n=n,o=ni,c=len(inv),t=ti,f=f,col=M['col'],ro=M['rough']*(1 if not M['r'] else 1),rm=M['rmul'] if M['r'] else M['rough'],me=M['metal'],e=.55 if (n=='scr_campus' and k==3) else M['emit'],g=M['glass'],a=M['alpha'],ns=M['nstr'],tv=kd,z=z_,k=-1 if dy else k,s=1 if M['tile']!=1 or n in('plaster','concrete') else 0));nv+=len(u);ni+=len(inv)
 v=np.concatenate(VB);i=np.concatenate(IB);BT.sort(key=lambda b:(b['z'],b['g'],b['k'],b['a'],b['t']))
 hd=json.dumps(dict(nv=nv,ni=ni,st=v.dtype.itemsize,b=BT,M=[dict(n=n,b=sorted(MB[n],key=lambda b:b['t'])) for n in ES['dyn']],S=[[ES['dyn'].index(s[0]),*s[1:]] for s in ES['spawn']])).encode();hd+=b' '*(-len(hd)%4);open(OUT+'/oda.bin','wb').write(struct.pack('<I',len(hd))+hd+v.tobytes()+i.tobytes())
 from denoise import cover

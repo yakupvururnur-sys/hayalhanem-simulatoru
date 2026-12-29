@@ -34,11 +34,19 @@ def desserts():
     with dyn('catal',spawn=False):
         tube([(0,0,.09),(0,.003,.03),(0,-.001,-.02),(0,.001,-.05)],.0032,'chrome',flat=.45,seg=8,tint=(1.6,1.6,1.6))
         for i in range(4):tube([(-.006+.004*i,.001,-.05),(-.0075+.005*i,-.003,-.066),(-.0066+.0044*i,.003,-.090)],.0011,'chrome',seg=5,tint=(1.6,1.6,1.6))
+def dilim(bm,n,mi,c):
+    # kes ve kesik yüzü kek katlarıyla kapat
+    r=bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(0,0,0),plane_no=n,clear_inner=True);t=n.cross(V((0,1,0))).normalized();P=[v.co for v in r['geom_cut'] if isinstance(v,bmesh.types.BMVert)];L=bm.loops.layers.float_color.get('Col')
+    if not P:return
+    lo,hi=min(p.dot(t) for p in P),max(p.dot(t) for p in P);h=max(p.y for p in P if p.y<.085);lo=max(lo,0) if abs(hi)>abs(lo) else lo;hi=hi if abs(hi)>abs(lo) else min(hi,0);ys=[.002,h*.30,h*.36,h*.64,h*.70,h*.93]
+    for i,(a,b) in enumerate(zip(ys,ys[1:])):
+        f=bm.faces.new([bm.verts.new(t*x*.97+V((0,y,0))+n*.0006) for x,y in((lo,a),(hi,a),(hi,b),(lo,b))]);f.material_index=mi
+        for l in f.loops:l[L]=((.95,.92,.86) if i&1 else c)+(1,)
 def wedge(k):
     pre=set(bpy.data.objects);asset(k,sc=.95);new=[o for o in bpy.data.objects if o not in pre]
     for o in new:
-        dg=bpy.context.evaluated_depsgraph_get();me=bpy.data.meshes.new_from_object(o.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg);bm=bmesh.new();bm.from_mesh(me)
-        for a in(.0,2.35):n=V((math.sin(a),0,math.cos(a))) if a==0 else V((math.sin(a),0,math.cos(a)));bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(0,0,0),plane_no=n,clear_inner=True)
+        dg=bpy.context.evaluated_depsgraph_get();me=bpy.data.meshes.new_from_object(o.evaluated_get(dg),preserve_all_data_layers=True,depsgraph=dg);me.materials.append(bpy.data.materials['krema']);mi=len(me.materials)-1;bm=bmesh.new();bm.from_mesh(me)
+        for a in(.0,2.35):n=V((math.sin(a),0,math.cos(a))) if a==0 else V((math.sin(a),0,math.cos(a)));dilim(bm,n,mi,(.16,.07,.045) if k[0]=='s' else (.62,.36,.17))
         bmesh.ops.translate(bm,verts=bm.verts,vec=(-.045,.006/.95,-.035) if 0 else (-.05,.006,-.02));bm.to_mesh(me);bm.free();o.modifiers.clear();o.data=me
 def wheel():
     lathe([(.185,-.095),(.29,-.10),(.318,-.085),(.325,-.05),(.325,.05),(.318,.085),(.29,.10),(.185,.095)],'lastik',axis='x',seg=48)
