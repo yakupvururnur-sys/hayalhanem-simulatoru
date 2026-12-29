@@ -55,6 +55,8 @@ static const char*VS_I=HDR R"(layout(location=0)in vec3 aP;layout(location=1)in 
 uniform mat4 uVP;out vec3 P,N,L;flat out vec4 C;void main(){vec4 p=vec4(aP,1.);P=vec3(dot(r0,p),dot(r1,p),dot(r2,p));mat3 m=transpose(mat3(r0.xyz,r1.xyz,r2.xyz));vec3 s=vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]));N=m*(aN/s);L=aP;C=iC;gl_Position=uVP*vec4(P,1.);})";
 static const char*FS_I=R"(in vec3 P,N,L;flat in vec4 C;out vec4 O;void main(){vec3 n=normalize(N),al=C.rgb;float ro=.4,me=0.,f0=.04;vec3 e=vec3(0);float gl=0.;int m=int(C.a+.5);
  if(m==1){me=.95;ro=.22;}if(m==2){ro=.08;f0=.06;}if(m==3){e=al*3.;gl=.6;}if(m==4){ro=.75;al*=.7+.5*vn(L.xy*8.);if(!gl_FrontFacing)n=-n;}if(m==5){ro=.9;}if(m==6){ro=.16;f0=.05;al*=.94+.06*n.y;}if(m==7){ro=.95;f0=.01;al*=.55+.75*L.y+.35*vn(L.xz*30.);n=normalize(n+vec3(0,.6,0));}if(m==9){ro=.8;al*=.6+.5*vn(L.xy*8.);e=al*mix(.3,.75,1.-uDay);if(!gl_FrontFacing)n=-n;}if(m==8){e=mix(vec3(3.2,.55,.05),vec3(4.,2.4,.6),L.y<.35?1.:0.)*(1.-L.y*.6);al=vec3(0);gl=.8;}
+ if(m==10){vec3 v=normalize(uEye-P);float l=.42+.40*max(n.y,0.)+.18*abs(n.z)+.12*n.y*P.y*0.;float br=vn(vec2(L.x*3.,P.y*260.));vec3 c=al*l*(.94+.12*br)*1.9+vec3(.30)*pow(max(dot(reflect(-v,n),normalize(vec3(.1,1.,.05))),0.),18.);O=fin(c/uExp,0.);return;}
+ if(m==11){O=fin(al*2.2/uExp,uCube>.5?0.:.5);return;}
  O=fin(lit(P,n,al,probe(P,n),ro,f0,me)+e,gl);})";
 // İnsan
 static const char*VS_H=HDR R"(layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aB;layout(location=3)in vec4 aX;

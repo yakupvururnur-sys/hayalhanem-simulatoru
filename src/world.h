@@ -54,6 +54,7 @@ static void wall(int axis,float c,float th,float from,float to,const Open*o,int 
   auto put=[&](float a,float b,float y0,float y1){if(b-a<.005f||y1-y0<.005f)return;
     if(!axis)raw({a,FY+y0,c-th/2},{b,FY+y1,c+th/2},col,M_PLASTER,0,skipOut);else raw({c-th/2,FY+y0,a},{c+th/2,FY+y1,b},col,M_PLASTER,0,skipOut);};
   float p=from;for(int i=0;i<n;i++){put(p,o[i].a,0,H);put(o[i].a,o[i].b,0,o[i].y0);put(o[i].a,o[i].b,o[i].y1,H);p=o[i].b;}put(p,to,0,H);}
+static const Open ELV[]={{6.76f,7.84f,0,2.12f}};
 static void window(float a,float b,float y0,float y1){ // z=0 dış duvarında pencere
   V3 w={.045f,.047f,.052f};float z=-.08f;Place o={0,0,0};
   B(o,(a+b)/2,y0,z,b-a,.05f,.07f,w,M_METAL,.006f);B(o,(a+b)/2,y1-.05f,z,b-a,.05f,.07f,w,M_METAL,.006f);
@@ -91,7 +92,7 @@ static void shelf(Place p,float w,int rows,V3 wood,u32 seed){float d=.30f,rh=.36
 static void door(Place p,int slot,V3 c){B(p,0,0,0,.92f,2.1f,.045f,c,M_WOOD,.006f);for(int s=-1;s<=1;s+=2)B(p,s*.49f,0,0,.07f,2.16f,.09f,WAL,M_WOOD);B(p,0,2.1f,0,1.05f,.07f,.09f,WAL,M_WOOD);
   B(p,.36f,1.0f,-.05f,.12f,.02f,.02f,STEEL,M_METAL);if(slot<255){Box&b=B(p,.93f,1.55f,-.01f,.56f,.14f,.02f,WAL,M_WOOD,.003f);texd(b,slot,faceOf(p,4));}}
 static void frame(Place p,float w,float h,float y,int slot){B(p,0,y-.012f,0,w+.024f,h+.024f,.03f,BLACK,M_PLASTIC,.006f);Box&b=B(p,0,y,-.012f,w,h,.02f,{.02f,.02f,.02f},M_PLASTIC,0);texd(b,slot,faceOf(p,4));}
-static void elevator(){Place e={-6.93f,7.3f,1};B(e,-.27f,0,0,.53f,2.1f,.04f,STEEL,M_METAL,.004f);B(e,.27f,0,0,.53f,2.1f,.04f,STEEL,M_METAL,.004f);
+static void elevator(){Place e={-6.93f,7.3f,1};for(int k=0;k<2;k++){Box&d=B(e,k?.27f:-.27f,0,0,.54f,2.12f,.04f,STEEL,M_METAL,0);d.solid=0;d.tex=253;}
   for(int s=-1;s<=1;s+=2)B(e,s*.60f,0,0,.12f,2.22f,.08f,{.25f,.25f,.26f},M_METAL);B(e,0,2.1f,0,1.32f,.12f,.08f,{.25f,.25f,.26f},M_METAL);
   B(e,.80f,1.05f,-.01f,.09f,.2f,.02f,{.3f,.3f,.31f},M_METAL);Box&l=B(e,.80f,1.17f,-.025f,.03f,.03f,.01f,{1,.6f,.2f},M_EMIT,0);l.solid=0;}
 static void rock(float x,float z,float w){Place o={0,0,0};B(o,x,0,z,w,H,w,{.17f,.095f,.055f},M_ROCK,.02f);B(o,x,0,z,w+.05f,.14f,w+.05f,WAL,M_METAL,.01f);B(o,x,H-.10f,z,w+.10f,.10f,w+.10f,WAL,M_METAL,.01f);for(int k=0;k<2;k++)B(o,x+(k?.5f:-.5f)*(w+.24f),H-.115f,z,.34f,.02f,.20f,{1,.36f,.07f},M_EMIT,0).solid=0;}
@@ -126,7 +127,7 @@ static void buildWorld(){
   curRoom=1;
   shell(-7.2f,0,-.25f,6.07f,M_CARPET,{.12f,.14f,.165f});
   {Open o[]={{-6.1f,-3.9f,.9f,2.6f},{-3.1f,-.9f,.9f,2.6f}};wall(0,-.125f,.25f,-7.25f,-.05f,o,2,WALL,1<<4);window(-6.1f,-3.9f,.9f,2.6f);window(-3.1f,-.9f,.9f,2.6f);}
-  wall(1,-7.125f,.25f,0,8.65f,0,0,{.075f,.085f,.10f},1);
+  wall(1,-7.125f,.25f,0,8.65f,ELV,1,{.075f,.085f,.10f},1);
   {Open o[]={{-1.7f,-.7f,0,2.15f}};wall(0,6.075f,.15f,-7,0,o,1,WALL,0);}
   for(int s=0;s<2;s++)B(O,s?-.68f:-1.72f,0,6.075f,.05f,2.17f,.19f,WAL,M_WOOD);B(O,-1.2f,2.15f,6.075f,1.1f,.06f,.19f,WAL,M_WOOD);
   for(int i=0;i<4;i++){Place d={(i&1)?-1.9f:-3.5f,(i&2)?3.62f:2.8f,(i&2)?0:2};desk(d,1.5f,.8f,OAK);monitor(d,0,-.18f,i==0?10:i==1?9:i==2?11:10);keyb(d,0,.16f);
@@ -154,7 +155,7 @@ static void buildWorld(){
   FY=F3;curRoom=3;
   shell(-7.2f,7.2f,-.25f,9.2f,M_CARPET,CARP);
   {Open o[]={{-6.1f,-3.9f,.9f,2.6f},{-2.9f,-.7f,.9f,2.6f},{.7f,2.9f,.9f,2.6f},{3.9f,6.1f,.9f,2.6f}};wall(0,-.125f,.25f,-7.25f,7.25f,o,4,WALL,1<<4);for(auto&w:o)window(w.a,w.b,w.y0,w.y1);}
-  wall(1,-7.125f,.25f,0,9.25f,0,0,WALL,1);wall(1,7.125f,.25f,0,9.25f,0,0,WALL,2);wall(0,9.125f,.25f,-7,7,0,0,{.075f,.085f,.10f},1<<5);
+  wall(1,-7.125f,.25f,0,9.25f,ELV,1,WALL,1);wall(1,7.125f,.25f,0,9.25f,0,0,WALL,2);wall(0,9.125f,.25f,-7,7,0,0,{.075f,.085f,.10f},1<<5);
   elevator();
   {Place s={-6.97f,5.7f,1};Box&b=B(s,0,1.5f,0,.7f,.35f,.02f,WAL,M_WOOD,.003f);texd(b,13,faceOf(s,4));}
   {Place r={-2.2f,7.5f,0};B(r,0,0,0,2.8f,1.02f,.5f,OAK,M_WOOD,.012f);B(r,0,1.02f,-.04f,2.95f,.05f,.64f,{.75f,.73f,.70f},M_TILE,.012f);for(int i=0;i<13;i++)B(r,-1.26f+i*.21f,.06f,-.255f,.05f,.9f,.03f,WAL,M_WOOD,.006f);
@@ -189,7 +190,7 @@ static void buildMore(){Place O={0,0,0};V3 dg={.075f,.085f,.10f};
   FY=-40;curRoom=4;
   shell(-7.2f,2.7f,-.25f,9.2f,M_CARPET,{.095f,.105f,.125f});
   {Open o[]={{-6.1f,-3.9f,.9f,2.6f},{-3.0f,-.8f,.9f,2.6f},{.1f,2.0f,.9f,2.6f}};wall(0,-.125f,.25f,-7.25f,2.6f,o,3,WALL,0);for(auto&w:o)window(w.a,w.b,w.y0,w.y1);}
-  wall(1,-7.125f,.25f,0,9.25f,0,0,WALL,0);wall(0,9.125f,.25f,-7,7,0,0,WALL,0);{Open o[]={{7.0f,8.0f,0,2.15f}};wall(1,2.675f,.15f,0,9,o,1,dg,0);}
+  wall(1,-7.125f,.25f,0,9.25f,ELV,1,WALL,0);wall(0,9.125f,.25f,-7,7,0,0,WALL,0);{Open o[]={{7.0f,8.0f,0,2.15f}};wall(1,2.675f,.15f,0,9,o,1,dg,0);}
   for(int s=0;s<2;s++)B(O,2.675f,0,s?8.02f:6.98f,.19f,2.17f,.05f,WAL,M_WOOD);B(O,2.675f,2.15f,7.5f,.19f,.06f,1.1f,WAL,M_WOOD);
   elevator();floorSign(16);
   {B(O,1.35f,0,3.6f,2.5f,.30f,4.6f,{.62f,.36f,.07f},M_WOOD,.012f);raw({2.50f,FY+.30f,1.7f},{2.585f,FY+2.75f,5.5f},{.20f,.20f,.21f},M_SCRAP,.004f);
@@ -220,7 +221,7 @@ static void buildMore(){Place O={0,0,0};V3 dg={.075f,.085f,.10f};
   for(int i=0;i<3;i++)for(int j=0;j<3;j++)panel(-.2f+i*2.9f,1.5f+j*2.9f,1.2f,.3f);
   curRoom=7;shell(-7.2f,-1.98f,-.25f,9.2f,M_CARPET,CARP);
   {Open o[]={{-5.2f,-3.6f,0,2.3f}};wall(0,-.125f,.25f,-7.25f,-1.98f,o,1,WALL,0);V3 m={.10f,.10f,.11f};for(int i=0;i<3;i++)B(O,-5.17f+i*.77f,0,-.1f,.06f,2.3f,.07f,m,M_METAL);B(O,-4.4f,2.22f,-.1f,1.6f,.08f,.07f,m,M_METAL);B(O,-4.4f,0,-.1f,1.6f,.12f,.07f,m,M_METAL);B(O,-4.4f,1.0f,-.1f,1.6f,.05f,.06f,m,M_METAL);Box&k=B(O,-4.4f,0,.8f,1.7f,.015f,.9f,{.10f,.10f,.11f},M_CARPET,0);k.solid=0;Box&g=raw({-5.4f,FY-.05f,-.3f},{-3.4f,FY+2.4f,-.27f},WHITE,M_PLASTIC);g.a.y=FY-.05f;g.b.y=FY-.02f;}
-  wall(1,-7.125f,.25f,0,9.25f,0,0,WALL,0);elevator();floorSign(17);
+  wall(1,-7.125f,.25f,0,9.25f,ELV,1,WALL,0);elevator();floorSign(17);
   for(int i=0;i<7;i++){Place l={-2.31f,1.1f+i*.41f,3};locker(l,i%3?V3{.30f,.32f,.34f}:V3{.055f,.085f,.13f});}
   {Place b={-3.6f,2.4f,1};B(b,0,.40f,0,1.9f,.05f,.36f,OAK,M_WOOD,.01f);for(int s=-1;s<2;s+=2)B(b,s*.8f,0,0,.05f,.40f,.30f,BLACK,M_METAL);Place r={-6.8f,2.6f,1};for(int k=0;k<4;k++)B(r,0,.10f+k*.26f,0,1.8f,.02f,.32f,OAK,M_WOOD);for(int s=-1;s<2;s+=2)B(r,s*.9f,0,0,.03f,1.0f,.32f,OAK,M_WOOD);
    for(int k=0;k<3;k++)for(int i=0;i<6;i++)for(int j=0;j<2;j++)if((i*3+k)%4)B(r,-.74f+i*.29f+j*.1f,.12f+k*.26f,-.02f,.085f,.085f,.25f,(i+k)%3?V3{.05f,.04f,.035f}:V3{.40f,.38f,.35f},M_LEATHER,.025f);Place f={-4.4f,8.98f,0};frame(f,.9f,1.2f,1.0f,8);}
@@ -229,7 +230,7 @@ static void buildMore(){Place O={0,0,0};V3 dg={.075f,.085f,.10f};
   FY=-80;
   for(int r=0;r<2;r++){curRoom=8+r;float x0=r?0:-7,sx=x0+3.5f;shell(r?0:-7.2f,r?7.2f:0,-.25f,6.07f,M_CARPET,CARP);Open o[]={{sx-1.4f,sx+1.4f,.9f,2.6f}};wall(0,-.125f,.25f,r?0:-7.25f,r?7.25f:0,o,1,WALL,0);window(sx-1.4f,sx+1.4f,.9f,2.6f);
     Open d[]={{sx-.5f,sx+.5f,0,2.15f}};wall(0,6.075f,.15f,x0,x0+7,d,1,WALL,0);for(int s=0;s<2;s++)B(O,sx+(s?.52f:-.52f),0,6.075f,.05f,2.17f,.19f,WAL,M_WOOD);B(O,sx,2.15f,6.075f,1.1f,.06f,.19f,WAL,M_WOOD);
-    if(r)wall(1,7.125f,.25f,0,8.65f,0,0,WALL,0);else{wall(1,-7.125f,.25f,0,8.65f,0,0,WALL,0);wall(1,0,.14f,0,6,0,0,WALL,0);}
+    if(r)wall(1,7.125f,.25f,0,8.65f,0,0,WALL,0);else{wall(1,-7.125f,.25f,0,8.65f,ELV,1,WALL,0);wall(1,0,.14f,0,6,0,0,WALL,0);}
     V3 c=r?V3{.20f,.23f,.28f}:V3{.055f,.085f,.13f};bunk(x0+.65f,1.5f,2,c);bunk(x0+.65f,3.9f,2,c);bunk(x0+6.35f,1.5f,2,c);bunk(x0+6.35f,3.9f,2,c);
     Box&g=B(O,sx,0,3.0f,2.6f,.012f,1.8f,{.20f,.22f,.24f},M_CARPET,0);texd(g,0,3);g.solid=0;Place t={sx,.75f,2};desk(t,1.3f,.55f,OAK);B(t,.35f,.75f,0,.18f,.16f,.24f,{.30f,.05f,.04f},M_LEATHER,.01f);Place w={x0+1.6f,5.75f,0};B(w,0,.05f,0,1.7f,2.1f,.55f,WHITE,M_PLASTIC,.012f);for(int i=0;i<3;i++){B(w,-.56f+i*.56f,.12f,-.28f,.53f,1.96f,.02f,WHITE,M_PLASTIC,.006f);B(w,-.36f+i*.56f,1.0f,-.30f,.02f,.14f,.02f,STEEL,M_METAL);}
     panel(sx,1.6f,1.2f,.3f);panel(sx,4.3f,1.2f,.3f);}
@@ -238,9 +239,9 @@ static void buildMore(){Place O={0,0,0};V3 dg={.075f,.085f,.10f};
   led(O,0,2.9f,8.385f,13.8f,.02f,.02f,NEON);for(float x=-5;x<6;x+=3.3f)panel(x,7.25f,1.2f,.2f);
   // ---------- TERAS ----------
   FY=-100;curRoom=11;raw({-7.4f,FY-.3f,-.4f},{7.4f,FY,9.4f},{.33f,.34f,.35f},M_TILE).solid=0;
-  {V3 w={.62f,.63f,.65f};raw({-7.4f,FY,-.4f},{7.4f,FY+.95f,-.15f},w,M_PLASTER);raw({7.15f,FY,-.15f},{7.4f,FY+.95f,9.4f},w,M_PLASTER);raw({-7.4f,FY,-.15f},{-7.15f,FY+.95f,9.4f},w,M_PLASTER);raw({-7.4f,FY,9.15f},{7.4f,FY+.95f,9.4f},w,M_PLASTER);
-   for(int i=0;i<2;i++){B(O,0,.95f,i?9.27f:-.27f,14.8f,.05f,.34f,WHITE,M_TILE,.012f);B(O,i?7.27f:-7.27f,.95f,4.5f,.34f,.05f,9.4f,WHITE,M_TILE,.012f);}
-   raw({-7.3f,FY,6.2f},{-7.0f,FY+2.7f,8.4f},w,M_PLASTER);raw({-7.4f,FY+2.7f,5.9f},{-5.4f,FY+2.84f,8.7f},w,M_PLASTER);elevator();Place s={-6.97f,6.42f,1};(void)s;Place q={-6.98f,6.4f,1};Box&b=B(q,0,1.5f,0,.5f,.25f,.02f,WAL,M_WOOD,.003f);texd(b,19,faceOf(q,4));B(O,-6.2f,2.655f,7.3f,.7f,.03f,.3f,{1,.88f,.70f},M_EMIT,0);
+  {V3 w={.62f,.63f,.65f};raw({-7.4f,FY,-.4f},{7.4f,FY+.95f,-.15f},w,M_PLASTER);raw({7.15f,FY,-.15f},{7.4f,FY+.95f,9.4f},w,M_PLASTER);raw({-7.4f,FY,-.15f},{-7.15f,FY+.95f,6.2f},w,M_PLASTER);raw({-7.4f,FY,8.4f},{-7.15f,FY+.95f,9.4f},w,M_PLASTER);raw({-7.4f,FY,9.15f},{7.4f,FY+.95f,9.4f},w,M_PLASTER);
+   for(int i=0;i<2;i++){B(O,0,.95f,i?9.27f:-.27f,14.8f,.05f,.34f,WHITE,M_TILE,.012f);if(i)B(O,7.27f,.95f,4.5f,.34f,.05f,9.4f,WHITE,M_TILE,.012f);else{B(O,-7.27f,.95f,2.95f,.34f,.05f,6.5f,WHITE,M_TILE,.012f);B(O,-7.27f,.95f,8.95f,.34f,.05f,1.1f,WHITE,M_TILE,.012f);}}
+   raw({-7.3f,FY,6.2f},{-7.0f,FY+2.7f,6.76f},w,M_PLASTER);raw({-7.3f,FY,7.84f},{-7.0f,FY+2.7f,8.4f},w,M_PLASTER);raw({-7.3f,FY+2.12f,6.76f},{-7.0f,FY+2.7f,7.84f},w,M_PLASTER);raw({-7.4f,FY+2.7f,5.9f},{-5.4f,FY+2.84f,8.7f},w,M_PLASTER);elevator();Place s={-6.97f,6.42f,1};(void)s;Place q={-6.98f,6.4f,1};Box&b=B(q,0,1.5f,0,.5f,.25f,.02f,WAL,M_WOOD,.003f);texd(b,19,faceOf(q,4));B(O,-6.2f,2.655f,7.3f,.7f,.03f,.3f,{1,.88f,.70f},M_EMIT,0);
    // çardak
    for(int i=0;i<4;i++)B(O,(i&1)?5.6f:1.2f,0,(i&2)?5.2f:1.6f,.14f,2.5f,.14f,WAL,M_WOOD,.015f);for(int i=0;i<2;i++)B(O,3.4f,2.5f,i?5.2f:1.6f,5.0f,.16f,.10f,WAL,M_WOOD,.012f);for(int i=0;i<12;i++)B(O,1.1f+i*.42f,2.66f,3.4f,.06f,.12f,4.4f,WAL,M_WOOD,.01f);for(int i=0;i<2;i++)B(O,2.3f+i*2.2f,2.45f,3.4f,.6f,.03f,.12f,{1,.80f,.55f},M_EMIT,0);
    Place a={3.4f,2.0f,2},c={3.4f,4.85f,0},e={5.35f,3.4f,3},t={3.4f,3.4f,0};sofa(a,2.6f,CREAM);sofa(c,2.6f,CREAM);sofa(e,1.4f,CREAM);Box&g=B(O,3.4f,0,3.4f,3.6f,.012f,2.4f,{.20f,.22f,.24f},M_CARPET,0);texd(g,0,3);g.solid=0;B(t,0,.36f,0,1.2f,.04f,.7f,WAL,M_WOOD,.012f);for(int i=0;i<4;i++)B(t,(i&1)?.5f:-.5f,0,(i&2)?.28f:-.28f,.05f,.36f,.05f,WAL,M_WOOD);

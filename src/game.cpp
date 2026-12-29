@@ -62,9 +62,9 @@ static void emitBox(const Box&b){float bev=b.bev;V3 s=b.b-b.a;float mn=Min(s.x,M
     int st=nsv;tri(fa,p0,fa,p1,fd,q0);tri(fa,p1,fd,q1,fd,q0);for(int k=st;k<nsv;k++){V3 p={sv[k].p[0],sv[k].p[1],sv[k].p[2]};V3 n={sv[k].n[0],sv[k].n[1],sv[k].n[2]};bool isD=ax(n,d)!=0;V3 e=p;if(isD)ax(e,a)=(i&1)?ax(b.b,a):ax(b.a,a);int save=nsv;vert(fa,e);sv[k].uv[0]=sv[save].uv[0];sv[k].uv[1]=sv[save].uv[1];sv[k].uv[2]=-1;nsv=save;}}
   for(int i=0;i<8;i++){int x=i&1,y=i>>1&1,z=i>>2;int st=nsv;tri(x,pt(x,x,y,z),2+y,pt(2+y,x,y,z),4+z,pt(4+z,x,y,z));for(int k=st+1;k<nsv;k++){sv[k].uv[0]=sv[st].uv[0];sv[k].uv[1]=sv[st].uv[1];}for(int k=st;k<nsv;k++)sv[k].uv[2]=-1;}}
 // ---- şekiller ----
-struct IV{float p[3],n[3];};static IV iv[60000];static int niv;struct Shape{int vao,n,ib;};static Shape shp[10];
-struct Inst{float r[12];float c[4];};static Inst ins[10][NF][900];static int nin[10][NF]; // [şekil][kat]
-enum{CYL,SPH,LEAF,CUP,PINE,TUFT,CAR,CARG,VAN,VANG,NSH};
+struct IV{float p[3],n[3];};static IV iv[60000];static int niv;struct Shape{int vao,n,ib;};static Shape shp[11];
+struct Inst{float r[12];float c[4];};static Inst ins[11][NF][900];static int nin[11][NF]; // [şekil][kat]
+enum{CYL,SPH,LEAF,CUP,PINE,TUFT,CAR,CARG,VAN,VANG,BOX,NSH};
 static void put(int fl,int s,const M&m,V3 c,int mat){Inst&i=ins[s][fl][nin[s][fl]<899?nin[s][fl]++:899];for(int k=0;k<12;k++)i.r[k]=m.m[k];i.c[0]=c.x;i.c[1]=c.y;i.c[2]=c.z;i.c[3]=mat;}
 static void lathe(const float*r,const float*y,int n,int seg){for(int i=0;i<n-1;i++){float dr=r[i+1]-r[i],dy=y[i+1]-y[i],l=Sqrt(dr*dr+dy*dy)+1e-6f;for(int s=0;s<seg;s++){float a=6.28319f*s/seg,b=6.28319f*(s+1)/seg;float ca=jcos(a),sa=jsin(a),cb=jcos(b),sb=jsin(b);
     IV v[4]={{{r[i]*ca,y[i],r[i]*sa},{ca*dy/l,-dr/l,sa*dy/l}},{{r[i]*cb,y[i],r[i]*sb},{cb*dy/l,-dr/l,sb*dy/l}},{{r[i+1]*ca,y[i+1],r[i+1]*sa},{ca*dy/l,-dr/l,sa*dy/l}},{{r[i+1]*cb,y[i+1],r[i+1]*sb},{cb*dy/l,-dr/l,sb*dy/l}}};
@@ -77,6 +77,7 @@ static void shapes(){{float r[]={0,.5f,.5f,0},y[]={0,0,1,1};lathe(r,y,4,24);mkSh
   {float r[]={0,.30f,.42f,.36f,.34f,.46f,.50f},y[]={0,0,.18f,.45f,.6f,.88f,1};lathe(r,y,7,16);mkShape(CUP);}
   {const int sg=22;for(int s=0;s<sg;s++){float a=6.28319f*s/sg,b=6.28319f*(s+1)/sg;auto R=[](int i){return i%2?.40f:.5f;};auto Y=[](int i){return i%2?.10f:0.f;};V3 A={R(s)*jcos(a),Y(s),R(s)*jsin(a)},B={R((s+1)%sg)*jcos(b),Y((s+1)%sg),R((s+1)%sg)*jsin(b)},T={0,1,0},M0={.12f*jcos(a),.52f,.12f*jsin(a)},M1={.12f*jcos(b),.52f,.12f*jsin(b)};auto t3=[](V3 a,V3 b,V3 c){V3 n=norm(cross(b-a,c-a));if(n.y<0){n=n*-1;V3 t=b;b=c;c=t;}V3 v[3]={a,b,c};for(auto&q:v){V3 m=norm(n+norm({q.x,.2f,q.z})*.8f);iv[niv++]={{q.x,q.y,q.z},{m.x,m.y,m.z}};}};t3(A,M0,B);t3(B,M0,M1);t3(M0,T,M1);t3(A,B,{0,.18f,0});}mkShape(PINE);}
   {for(int i=0;i<9;i++){float a=i*2.4f,t=.55f+.45f*((i*7%9)/9.f);V3 d={jcos(a),0,jsin(a)},sd={-d.z*.035f,0,d.x*.035f},b0=d*.12f,m=d*.24f+V3{0,.6f*t,0},e=d*.5f+V3{0,1.0f*t,0};V3 v[9]={b0+sd,b0-sd,m+sd*.8f,b0-sd,m-sd*.8f,m+sd*.8f,m+sd*.8f,m-sd*.8f,e};for(auto&q:v)iv[niv++]={{q.x,q.y,q.z},{d.x*.4f,.9f,d.z*.4f}};}mkShape(TUFT);}
+  {for(int f=0;f<6;f++){int a=f/2,b=(a+1)%3,c=(a+2)%3;float g=(f&1)?.5f:-.5f;V3 n={0,0,0};ax(n,a)=g*2;auto P=[&](float u,float v){V3 p;ax(p,a)=g;ax(p,b)=u;ax(p,c)=v;iv[niv++]={{p.x,p.y,p.z},{n.x,n.y,n.z}};};if(f&1){P(-.5f,-.5f);P(.5f,-.5f);P(.5f,.5f);P(-.5f,-.5f);P(.5f,.5f);P(-.5f,.5f);}else{P(-.5f,-.5f);P(.5f,.5f);P(.5f,-.5f);P(-.5f,-.5f);P(-.5f,.5f);P(.5f,.5f);}}mkShape(BOX);}
   surf2({-1.0f,.1f,-2.25f},.075f,28,20,61,carB,CAR);surf2({-1.0f,.1f,-2.25f},.045f,45,32,101,carG,CARG);surf2({-1.1f,.2f,-2.7f},.085f,27,26,66,vanB,VAN);surf2({-1.1f,1.0f,-2.7f},.055f,41,22,101,vanG,VANG);}
 static void tea(int f,V3 p,float s=1){put(f,CYL,tr(p)*sc(.10f*s,.006f,.10f*s),{.75f,.73f,.70f},2);put(f,CUP,tr(p+V3{0,.006f,0})*sc(.056f*s,.075f*s,.056f*s),{.33f,.045f,.012f},2);put(f,CYL,tr(p+V3{0,.066f*s,0})*sc(.052f*s,.018f*s,.052f*s),{.62f,.60f,.56f},2);}
 static void plant(int f,float x,float z,float s,u32 sd){float y=FYof(f);float r[]={0};(void)r;put(f,CYL,tr(x,y,z)*sc(.36f*s,.34f*s,.36f*s),{.70f,.68f,.63f},0);put(f,CYL,tr(x,y+.33f*s,z)*sc(.32f*s,.012f,.32f*s),{.05f,.03f,.02f},5);
@@ -241,6 +242,11 @@ static bool hitB(float x,float z,float r){float fy=FYof(pf);for(int i=0;i<nBox;i
 static void stats();
 static void bump(int i,float d){st[i]=Clamp(st[i]+d,0,1);stats();}
 enum{G_ANA,G_IKA,G_SM,G_IL,G_IC,G_KA};
+static float dOpen=0,rideT=-1;static int rideTo=0,rideFrom=0;static const int BTN[6]={3,4,1,2,0,5};
+static int floorNo(int fl){for(int i=0;i<6;i++)if(BTN[i]==fl)return i+1;return 0;}
+static V3 btnPos(int i){return{-8.47f,1.33f+(i/2)*.165f,7.3f+((i&1)?-.085f:.085f)};}
+static bool inCab(){return pf<6&&pl.x<-7.0f;}
+static float ndx=0,ndy=0;static bool wantTap=false;
 #include "life.h"
 static void stats(){uiStat(1,st[0]);uiStat(2,st[1]);uiStat(3,para);uiStat(4,st[3]);uiStat(0,subs);}
 static void story(){ // sahne kurulumu
@@ -295,13 +301,13 @@ EX void reply(int g,int c){if(lifeReply(g,c))return;
 EX void callLeader(){if(phase==3&&day==1){phase=35;pT=0;ppl[leader].on=false;uiToast("Sorumlu yukarı çağrıldı");uiObj("Ofis 1'de sorumluyu bekle");uiReplyClear(G_IKA);}else uiToast(phase<3?"Önce malumatı ve kamerayı kontrol et":"Sorumlu şu an misafirlerle ilgileniyor");}
 EX void setCam(int c){camMode=c;camT=0;}
 EX void setTab(int o){tabOpen=o;}
-EX void act(){if(talking!=-1||eleT>0)return;if(near==106){endDay();return;}if(near>=102){lifeAct(near);return;}if(near==101){uiRead(pages,20);return;}if(near==100)elevMenu();else if(near>=0)talkTo(near);}
+EX void act(){if(talking!=-1||eleT>0)return;if(near==106){endDay();return;}if(near>=102){lifeAct(near);return;}if(near==101){uiRead(pages,20);return;}if(near>=0&&near<100)talkTo(near);}
 EX void move(float x,float y){mvx=x;mvy=y;}
 EX void look(float dx,float dy){yaw+=dx;pitch=Clamp(pitch-dy,-1.35f,1.35f);}
 EX void debugAt(float x,float z,float y,float p,int f){pl={x,FYof(f),z};yaw=y;pitch=p;pf=f;}
 static void upd(float);EX void sim(float dt){upd(dt);}
 EX void debugDay(int d,float t){day=d;tod=t;if(phase!=-1&&t>450)phase=100;}
-EX int info(int k){if(k==6)return pf;if(k==7)return day;if(k==8)return (int)tod;if(k==9)return parkI;if(k==10)return nP;if(k==11)return nsv;if(k==12)return nhi;return k==0?phase:k==1?near:k==2?talking:k==3?nhv:k==4?nBox:(int)(ppl[leader].p.x*100);}
+EX int info(int k){if(k==6)return pf;if(k==7)return day;if(k==8)return (int)tod;if(k==9)return parkI;if(k==13)return (int)(dOpen*100);if(k==14)return (int)(pl.x*100);if(k==10)return nP;if(k==11)return nsv;if(k==12)return nhi;return k==0?phase:k==1?near:k==2?talking:k==3?nhv:k==4?nBox:(int)(ppl[leader].p.x*100);}
 static void updPeople(float dt){
   for(int i=0;i<nP;i++){Person&q=ppl[i];if(!q.on)continue;if(q.pose==WALK){V3 d=q.path[q.ip]-q.p;d.y=0;float l=len(d);float sp=1.35f;if(l<.06f){if(++q.ip>=q.np){q.pose=q.endPose;q.yaw=q.endYaw;continue;}}else{float ty=jatan2(d.x,-d.z);q.yaw+=Clamp(adiff(ty,q.yaw),-dt*5,dt*5);float s=Min(sp*dt,l);q.p=q.p+d*(s/l);q.walk+=s/1.38f;}}
     // oyuncuya bakış
@@ -325,17 +331,24 @@ static void updStory(float dt){pT+=dt;Person&L=ppl[leader];
   if(phase==72&&pT>4&&guest>=2){phase=74;pT=0;static char b[200];int n=0;auto a=[&](const char*q){while(*q&&n<198)b[n++]=*q++;b[n]=0;};a("Abi ");a(ppl[9].name);a(" patladı valla. Ödevi üst üste yapmadı. Ne yapalım?");uiMsg(G_ANA,ppl[smLead].name,b,0);uiReply(G_ANA,0,"Otopark cezası. Ödevini bitirmeden Hayalhanem'e girmeyecek.");uiReply(G_ANA,1,"Bir gün daha süre verin. Yapmazsa otopark.");uiReply(G_ANA,2,"Bana gelsin, önce bir konuşalım.");uiObj("Ana Grup: ödevini yapmayan için karar ver");snd(0,.7f,0);}
   if(phase==75&&pT>5){phase=100;evT=20;uiToast("Örnek hikâye bitti, artık günler senin");uiObj("Katları dolaş, malumatları takip et");}
   updLife(dt);}
-static void upd(float dt){gT+=dt;if(camMode)camT+=dt;
+EX void elev(int n){if(!inCab()||rideT>=0||n<1||n>6||talking!=-1)return;int t=BTN[n-1];snd(4,.8f,0);if(t==pf)return;rideTo=t;rideFrom=pf;rideT=0;}
+EX void tap(float x,float y){ndx=x;ndy=y;wantTap=true;}
+static float g_tx=1,g_ty=1;
+static void cabin(float dt){
+  if(rideT>=0){float o=rideT;rideT+=dt;dOpen=Max(0,dOpen-dt*1.3f);if(o<1.9f&&rideT>=1.9f){pf=rideTo;pl.y=FYof(pf);}if(rideT>=2.9f){rideT=-1;snd(3,.5f,0);}vx=vz=0;}
+  else{V3 L=ppl[leader].p;bool nl=ppl[leader].on&&ppl[leader].fl==pf&&L.x<-5.0f&&(phase>=35&&phase<=55)&&pf<2;bool w=pf<6&&((pl.x<-5.5f&&Abs(pl.z-7.3f)<1.25f)||nl);float od=dOpen;dOpen=Clamp(dOpen+(w?dt:-dt)*1.4f,0,1);if(od==0&&dOpen>0)snd(4,.4f,0);}
+  if(wantTap){wantTap=false;if(inCab()&&rideT<0){V3 f=V3{jsin(yaw)*jcos(pitch),jsin(pitch),-jcos(yaw)*jcos(pitch)},r={jcos(yaw),0,jsin(yaw)},u=cross(r,f);V3 d=f+r*(ndx*g_tx)+u*(ndy*g_ty);V3 e={pl.x,1.62f,pl.z};if(d.x<-.05f){float t=(-8.46f-e.x)/d.x;V3 h=e+d*t;int b=-1;float bd=.105f;for(int i=0;i<6;i++){V3 q=btnPos(i);float l=Sqrt((q.y-h.y)*(q.y-h.y)+(q.z-h.z)*(q.z-h.z));if(l<bd){bd=l;b=i;}}if(b>=0)elev(b+1);}}}}
+static void upd(float dt){gT+=dt;cabin(dt);if(camMode)camT+=dt;
   if(eleT>0){float o=eleT;eleT-=dt;if(o>.8f&&eleT<=.8f){pf=tf;pl={-6.05f,FYof(pf),7.3f};yaw=1.57f;pitch=0;vx=vz=0;}}
-  float sp=2.6f;float mx=mvx,my=mvy;if(talking!=-1||camMode||tabOpen||eleT>0||seatT>0||phase==300)mx=my=0;float s=jsin(yaw),c=jcos(yaw);float tx=(s*my+c*mx)*sp,tz=(-c*my+s*mx)*sp;float k=Min(1,dt*9);vx+=(tx-vx)*k;vz+=(tz-vz)*k;
+  float sp=2.6f;float mx=mvx,my=mvy;if(talking!=-1||camMode||tabOpen||eleT>0||seatT>0||phase==300||rideT>=0)mx=my=0;float s=jsin(yaw),c=jcos(yaw);float tx=(s*my+c*mx)*sp,tz=(-c*my+s*mx)*sp;float k=Min(1,dt*9);vx+=(tx-vx)*k;vz+=(tz-vz)*k;
   float nx=pl.x+vx*dt,nz=pl.z+vz*dt;auto pp=[&](float x,float z){for(int i=0;i<nP;i++)if(ppl[i].on&&ppl[i].fl==pf){float a=x-ppl[i].p.x,b=z-ppl[i].p.z;float c0=pl.x-ppl[i].p.x,d0=pl.z-ppl[i].p.z;if(a*a+b*b<.2f&&a*a+b*b<c0*c0+d0*d0)return true;}return false;};
-  bool stuck=hitB(pl.x,pl.z,.24f);if(stuck||(!hitB(nx,pl.z,.24f)&&!pp(nx,pl.z)))pl.x=nx;else vx=0;if(stuck||(!hitB(pl.x,nz,.24f)&&!pp(pl.x,nz)))pl.z=nz;else vz=0;if(pf==6){pl.x=Clamp(pl.x,-15,15);pl.z=Clamp(pl.z,-15.5f,14.5f);}else if(pf!=7){pl.x=Clamp(pl.x,-6.7f,6.7f);pl.z=Clamp(pl.z,.3f,pf==0?13.6f:pf!=4?8.7f:8.1f);}else{float r=Sqrt(pl.x*pl.x+pl.z*pl.z);if(r>12){pl.x*=12/r;pl.z*=12/r;}float a=pl.x-1.2f,b=pl.z-1.7f,q=Sqrt(a*a+b*b);if(q<.8f){pl.x=1.2f+a*.8f/Max(q,.01f);pl.z=1.7f+b*.8f/Max(q,.01f);}a=pl.x-5.6f;b=pl.z-7.4f;q=Sqrt(a*a+b*b);if(q<2.2f){pl.x=5.6f+a*2.2f/q;pl.z=7.4f+b*2.2f/q;}}
+  bool stuck=hitB(pl.x,pl.z,.24f)||pl.x<-6.65f;if(stuck||(!hitB(nx,pl.z,.24f)&&!pp(nx,pl.z)))pl.x=nx;else vx=0;if(stuck||(!hitB(pl.x,nz,.24f)&&!pp(pl.x,nz)))pl.z=nz;else vz=0;if(pf==6){pl.x=Clamp(pl.x,-15,15);pl.z=Clamp(pl.z,-15.5f,14.5f);}else if(pf!=7){bool dz=Abs(pl.z-7.3f)<.40f;pl.x=Clamp(pl.x,(dz&&dOpen>.75f)||rideT>=0||pl.x<-7.0f?-7.62f:-6.62f,6.7f);if(pl.x<-6.70f&&pl.x>-7.35f)pl.z=Clamp(pl.z,6.98f,7.62f);else if(pl.x<=-7.35f)pl.z=Clamp(pl.z,6.84f,7.76f);pl.z=Clamp(pl.z,.3f,pf==0?13.6f:pf!=4?8.7f:8.1f);}else{float r=Sqrt(pl.x*pl.x+pl.z*pl.z);if(r>12){pl.x*=12/r;pl.z*=12/r;}float a=pl.x-1.2f,b=pl.z-1.7f,q=Sqrt(a*a+b*b);if(q<.8f){pl.x=1.2f+a*.8f/Max(q,.01f);pl.z=1.7f+b*.8f/Max(q,.01f);}a=pl.x-5.6f;b=pl.z-7.4f;q=Sqrt(a*a+b*b);if(q<2.2f){pl.x=5.6f+a*2.2f/q;pl.z=7.4f+b*2.2f/q;}}
   float v=Sqrt(vx*vx+vz*vz);bob+=v*dt;if((stepAcc+=v*dt)>.72f){stepAcc=0;snd(1,.25f,0);}
   updPeople(dt);updStory(dt);
   // etkileşim
-  int nr=-1;float best=2.1f;V3 f={jsin(yaw),0,-jcos(yaw)};if(talking==-1&&!camMode&&!tabOpen&&eleT<=0&&seatT<=0){for(int i=0;i<nP;i++){Person&q=ppl[i];if(!q.on||q.fl!=pf||q.pose==WALK)continue;V3 d=q.p-pl;d.y=0;float l=len(d);if(l<best&&dot(d,f)>l*.7f){best=l;nr=i;}}if(nr<0&&pf<6&&pl.x<-5.4f&&Abs(pl.z-7.3f)<1.1f&&f.x<-.3f)nr=100;}
+  int nr=-1;float best=2.1f;V3 f={jsin(yaw),0,-jcos(yaw)};if(talking==-1&&!camMode&&!tabOpen&&eleT<=0&&seatT<=0){for(int i=0;i<nP;i++){Person&q=ppl[i];if(!q.on||q.fl!=pf||q.pose==WALK)continue;V3 d=q.p-pl;d.y=0;float l=len(d);if(l<best&&dot(d,f)>l*.7f){best=l;nr=i;}}}
   if(talking==-1&&!camMode&&!tabOpen&&eleT<=0){int q=lifeNear();if(q>=0)nr=q;}if(phase==-1&&nr!=100&&talking==-1&&!tabOpen&&pf==0){float a=pl.x-4.3f,b=pl.z-2.0f;if(a*a+b*b<2.9f)nr=101;}
-  if(nr!=near){near=nr;uiAct(nr<0?"":nr==101?"Okumaya başla":nr==100?"Asansör":nr>=102?nearTxt(nr):"Konuş");}
+  if(nr!=near){near=nr;uiAct(nr<0?"":nr==101?"Okumaya başla":nr>=102?nearTxt(nr):"Konuş");}
   if(talking>=0){V3 d=ppl[talking].p-pl;float a=adiff(jatan2(d.x,-d.z),yaw);yaw+=a*Min(1,dt*4);float hy=(ppl[talking].pose==STAND?1.6f*ppl[talking].h:ppl[talking].pose==FLOOR?.85f:1.2f)-1.62f;d.y=0;pitch+=(jatan2(hy,len(d))-pitch)*Min(1,dt*4);if(len(d)>3.2f){talking=-1;uiSay("","");}}}
 // ---- çizim ----
 static int shTex[2],shFbo[2],cubeT[NR+1],vaoG,vaoB,vbB;static M4 SM[NF];static const float LV[NF]={0,.05f,.03f,.08f,.065f,-.01f,-.01f,0},EXD[NR+1]={1.35f,1.3f,1.5f,1.35f,1.7f,1.9f,1.5f,1.9f,1.45f,1.45f,1.5f,.31f,.31f,.43f},EXN[NR+1]={2.f,2.f,2.f,1.9f,2.2f,2.6f,1.9f,2.3f,2.1f,2.1f,2.1f,3.f,1.7f,1};static float expo=1;static inline int shSlot(int f){return f==1;}static V3 roomC(int k){V3 c=(rooms[k].a+rooms[k].b)*.5f;if(k==12)c.z=4;c.y=FYof(rooms[k].floor)+1.5f;return c;}static int roomAt(int fl,V3 e){return fl==0?(e.z>6.1f?2:e.x>0?0:1):fl==2?(e.x>2.67f?5:4):fl==3?(e.x>-1.98f?6:7):fl==4?(e.z>6.1f?10:e.x>0?9:8):R0[fl];}static V3 SD;static const int SHS=2048,CUBE=128;
@@ -363,7 +376,7 @@ static Cam secCam(float as){return{{6.7f,F3+2.75f,8.55f},-.54f,-.42f,1.22f,as};}
 EX void resize(int w,int h){W=w;Ht=h;glScene(w,h);}
 EX void init(){
   buildWorld();packLM(LMDENS);for(int i=0;i<27;i++)slotRect(i,slots[i].r);
-  int r=-1;for(int k=0;k<=NR;k++){roomFirst[k]=nsv;for(int i=0;i<nBox;i++)if(boxes[i].room==k&&boxes[i].mat!=M_LEAF&&nsv<412000)emitBox(boxes[i]);if(k==NR)terrain();if(k==12)facade();}roomFirst[NR+1]=nsv;(void)r;
+  int r=-1;for(int k=0;k<=NR;k++){roomFirst[k]=nsv;for(int i=0;i<nBox;i++)if(boxes[i].room==k&&boxes[i].mat!=M_LEAF&&boxes[i].tex!=253&&nsv<412000)emitBox(boxes[i]);if(k==NR)terrain();if(k==12)facade();}roomFirst[NR+1]=nsv;(void)r;
   vaoW=glVao();glBindVao(vaoW);int b=glBuf();glBind(AB,b);glData(AB,sv,nsv*sizeof(SV),STAT);glAttr(0,3,FLT,0,56,0,0);glAttr(1,3,FLT,0,56,12,0);glAttr(2,4,FLT,0,56,24,0);glAttr(3,4,FLT,0,56,40,0);
   shapes();props();moreProps();mkHuman();
   {static float g[18]={0,0,0,0,0,6,0,3,6,0,0,0,0,3,6,0,3,0};vaoG=glVao();glBindVao(vaoG);int q=glBuf();glBind(AB,q);glData(AB,g,sizeof g,STAT);glAttr(0,3,FLT,0,12,0,0);}
@@ -397,9 +410,17 @@ EX void frame(float dt){dt=Clamp(dt,0,.05f);upd(dt);fr++;
   if(trayN>0&&!camMode){M m=tr(pl.x,pl.y,pl.z)*ry(yaw)*tr(0,1.13f+jsin(bob*8.7f)*.008f,-.52f);put(pf,CYL,m*sc(.52f,.018f,.52f),{.26f,.12f,.05f},0);for(int i=0;i<trayN&&i<14;i++){float a=i*2.4f,r=.055f*Sqrt((float)i);V3 q=mp(m,{r*jcos(a),.018f,r*jsin(a)});put(pf,CUP,tr(q)*sc(.075f,.095f,.075f),{.74f,.74f,.72f},0);put(pf,CYL,tr(q+V3{0,.035f,0})*sc(.066f,.03f,.066f),{.62f,.36f,.03f},0);}}
   for(int i=sohA;i<sohB;i++)if(cupOn[i]&&ppl[i].fl==vf&&ppl[i].on){Person&q=ppl[i];put(vf,CUP,tr(q.p+V3{jsin(q.yaw+.5f)*.42f,.01f,-jcos(q.yaw+.5f)*.42f})*sc(.075f,.095f,.075f),{.74f,.74f,.72f},0);}
   if(vf==7&&(task&2))for(int i=yayA;i<yayB-1;i++){Person&q=ppl[i];tea(7,q.p+V3{jsin(q.yaw)*.62f+.12f,.045f,-jcos(q.yaw)*.62f});}
+  for(int pass=0;pass<2;pass++){int f=pass?1:vf;if(f>=6||(pass&&(!tv||vf==1)))continue;float y=FYof(f),op=f==pf?dOpen:0;V3 st={.52f,.53f,.55f},dk={.10f,.105f,.115f};auto bx=[&](float x0,float x1,float y0,float y1,float z0,float z1,V3 c,int m){put(f,BOX,tr((x0+x1)/2,y+(y0+y1)/2,(z0+z1)/2)*sc(x1-x0,y1-y0,z1-z0),c,m);};
+    for(int k=0;k<2;k++){float s=op*.515f;float a=k?7.3f+s:6.765f-s,b=k?7.835f+s:7.3f-s;bx(-7.22f,-7.17f,0,2.12f,a+.003f,b-.003f,st,1);}
+    bx(-8.62f,-7.05f,-.06f,.0f,6.5f,8.1f,{.09f,.095f,.105f},10);bx(-8.62f,-7.25f,2.42f,2.5f,6.5f,8.1f,dk,10);bx(-8.62f,-8.52f,0,2.45f,6.5f,8.1f,{.20f,.205f,.215f},10);bx(-8.6f,-7.25f,0,2.45f,6.45f,6.53f,{.30f,.305f,.315f},10);bx(-8.6f,-7.25f,0,2.45f,8.07f,8.15f,{.30f,.305f,.315f},10);bx(-7.32f,-7.25f,0,2.45f,6.5f,6.72f,{.24f,.245f,.255f},10);bx(-7.32f,-7.25f,0,2.45f,7.88f,8.1f,{.24f,.245f,.255f},10);bx(-7.32f,-7.25f,2.12f,2.45f,6.5f,8.1f,{.24f,.245f,.255f},10);
+    for(int k=0;k<2;k++){bx(-8.5f,-7.4f,2.405f,2.42f,k?7.75f:6.80f,k?7.80f:6.85f,{1,.97f,.90f},11);bx(-8.45f,-7.4f,.88f,.92f,k?8.03f:6.53f,k?8.07f:6.57f,{.45f,.46f,.48f},10);}
+    if(f==pf&&!pass){bx(-8.52f,-8.495f,1.18f,2.08f,7.08f,7.52f,{.035f,.037f,.042f},10);
+      auto dig=[&](int n,float cy,float cz,float w,float h,float x,V3 c){static const u8 M7[7]={0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d};float t=w*.24f;int m=M7[n];auto S=[&](float u0,float u1,float v0,float v1){bx(x,x+.004f,cy+v0,cy+v1,cz-u1,cz-u0,c,11);};float a=w/2,b=h/2;if(m&1)S(-a,a,b-t,b);if(m&2)S(a-t,a,0,b);if(m&4)S(a-t,a,-b,0);if(m&8)S(-a,a,-b,-b+t);if(m&16)S(-a,-a+t,-b,0);if(m&32)S(-a,-a+t,0,b);if(m&64)S(-a,a,-t/2,t/2);};
+      int sh=floorNo(pf);if(rideT>=0){float q=Clamp((rideT-.7f)/1.9f,0,1);sh=(int)(Mix(floorNo(rideFrom),floorNo(rideTo),q)+.5f);}dig(sh,1.92f,7.3f,.085f,.15f,-8.494f,{1,.55f,.05f});
+      for(int i=0;i<6;i++){V3 q=btnPos(i);bool on=rideT>=0?BTN[i]==rideTo:BTN[i]==pf;put(f,CYL,tr(-8.496f,y+q.y,q.z)*rz(-1.5708f)*sc(.142f,.012f,.142f),on?V3{1,.55f,.05f}:V3{.35f,.36f,.38f},on?11:10);put(f,CYL,tr(-8.49f,y+q.y,q.z)*rz(-1.5708f)*sc(.120f,.018f,.120f),{.09f,.095f,.105f},10);dig(i+1,q.y,q.z,.036f,.064f,-8.471f,on?V3{1,.60f,.08f}:V3{.9f,.92f,.95f});}}}
   shadowPass(vf,vf==1&&camMode?V3{0,F3,4}:pl);if(tv&&vf!=1)shadowPass(1,{0,-60,0});
   if(tv){glTex(5,T2,glAtlas());glFbo(glTvFbo());glView(0,0,640,360);glClr(0x4100);world(secCam(16/9.f),1,0);}
-  Cam c;if(camMode){c=secCam(W/Ht);if(c.as<1.3f)c.fov=1.35f;c.yaw+=jsin(gT*.25f)*(c.as<1.3f?.45f:.07f);}else{float fv=W>Ht?1.08f:1.25f;c={{pl.x,pl.y+(seatT>0?.98f:1.62f)+jsin(bob*8.7f)*.012f,pl.z},yaw,pitch,fv,W/Ht};}
+  Cam c;if(camMode){c=secCam(W/Ht);if(c.as<1.3f)c.fov=1.35f;c.yaw+=jsin(gT*.25f)*(c.as<1.3f?.45f:.07f);}else{float fv=W>Ht?1.08f:1.25f;c={{pl.x,pl.y+(seatT>0?.98f:1.62f)+jsin(bob*8.7f)*.012f,pl.z},yaw,pitch,fv,W/Ht};if(rideT>.8f&&rideT<2.5f)c.e.y+=jsin(gT*41)*.0016f;g_ty=jsin(fv/2)/jcos(fv/2);g_tx=g_ty*c.as;}
   glFbo(glSceneFbo());glView(0,0,W,Ht);glColMask(1);glMask(1);glClr(0x4100);glTex(5,T2,glTvTex());world(c,vf,0);glResolve();
   glDis(DEPTH);glDis(CULL);int bw=W/4,bh=Ht/4;glUse(pBl);glU1i(uBlT,6);glView(0,0,bw,bh);auto ps=[&](int dst,int tex,float x,float y,float z){glFbo(glBloomFbo(dst));glTex(6,T2,tex);glU4(uBlD,x,y,z,0);glDraw(TRI,0,3);};
   ps(0,glSceneTex(),1/W,1/Ht,1);for(int i=0;i<3;i++){float k=1+i*1.6f;ps(1,glBloomTex(0),k/bw,0,0);ps(0,glBloomTex(1),0,k/bh,0);}

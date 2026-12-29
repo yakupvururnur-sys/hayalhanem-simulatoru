@@ -80,7 +80,6 @@ static void goHome(){int n=(task&1)+(task>>1&1)+(task>>2&1);pf=3;pl={-4.4f,-60,1
   float r=rf();const char*s=nob==0?"Hoş geldiniz abi. Her şey yolunda, üç misafir ağırladık.":nob==1?(r<.6f?"Hoş geldiniz abi. Ufak bir su kaçağı vardı, hallettim.":"Abi biri kapıda beklemiş, görmemişim. Hakkınızı helal edin."):"Abi ben biraz uyuyakalmışım... Kapıyı çalanlar olmuş.";
   if(nob==0){bump(3,.02f);bump(1,-.02f);}else if(nob==1&&r>=.6f)bump(3,-.02f);else if(nob==2)bump(3,-.04f);static const int ni[]={0,13,15};uiMsg(G_ANA,ppl[ni[nob]].name,s,0);snd(0,.7f,0);uiObj("Döndünüz: nöbetçinin malumatını oku");}
 static bool lifeChoose(int c){if(talking!=-2)return false;
-  if(c>=20&&c<28){sysEnd();if(c-20!=pf){tf=c-20;eleT=1.6f;static const char*n[]={"5. Kat","3. Kat","4. Kat","1. Kat","2. Kat","Teras"};uiFade(n[tf]);snd(3,.6f,0);}return true;}
   if(c==29){sysEnd();return true;}
   if(c>=50&&c<=52){static const char*t[3]={"Davetli gençlerden biri çekinerek söz aldı, öyle güzel bağladı ki herkes sustu.","Esnaf abilerden biri dükkânında yaşadığı bir hatırayı anlattı, konu herkesin içine oturdu.","Lütfü araya girip hiç alakası olmayan bir şey anlattı. Herkes gülmemek için birbirine baktı."};if(c==51)bump(0,.02f);if(c==50)bump(1,.02f);if(c==52)bump(3,.01f);sys(ct==1?"Müzakere":"Mektup okuma",t[ctInv]);uiChoice(53,ctInv==2?"Gülümseyip konuyu toparla, dua ile bitir":"Allah razı olsun, dua ile bitirelim");uiEnd();return true;}
   if(c==53){sysEnd();ctDone=true;static const float m[3]={.05f,.04f,.02f},g[3]={.03f,.01f,-.02f};bump(0,m[ctInv]);bump(1,g[ctInv]);if(ctInv==1)money(12);uiToast(ct==1?"Müzakere bitti, gönüller ısındı":"Mektup okuma bitti, daire biraz daha kenetlendi");uiObj("Masana dönüp günü bitirebilirsin");return true;}
@@ -89,7 +88,6 @@ static bool lifeChoose(int c){if(talking!=-2)return false;
   if(c>=42&&c<=44){nob=c-42;uiFade("Yola çıkıldı");snd(3,.5f,0);sys("Yolda","Minibüs tırmanıyor, camlar buğulandı. Önden biri sordu: \"Abi yolda ne yapalım?\"");uiChoice(45,"Bir ders açın, dinleyelim");uiChoice(46,"Muhabbet edelim, herkes bir hatıra anlatsın");uiChoice(47,"Yorgunlar uyusun, sessiz gidelim");uiEnd();return true;}
   if(c>=45&&c<=47){if(c==45){bump(1,.02f);bump(3,.01f);}if(c==46)bump(0,.04f);if(c==47)bump(1,.04f);sysEnd();uiFade("Yayla");goYayla();return true;}
   return false;}
-static void elevMenu(){sys("Asansör","Kaçıncı kata?");static const int o[]={5,0,2,1,4,3};static const char*n[]={"Teras","5. Kat: Ofis 1, sosyal medya, iletişim","4. Kat: Sohbet salonu ve Asosyal","3. Kat: Resepsiyon ve Çayhanem","2. Kat: Vakıf odaları","1. Kat: Mutfak ve bina çıkışı"};for(int i=0;i<6;i++)if(o[i]!=pf)uiChoice(20+o[i],n[i]);uiChoice(29,"Vazgeç");uiEnd();}
 static void yaylaAct(int n);
 static void lifeAct(int n){
   if(n==107){pf=6;pl={-3.0f,-120,13.0f};yaw=0;pitch=.0f;vx=vz=0;snd(1,.5f,0);uiFade("Hayalhanem'in önü");return;}
