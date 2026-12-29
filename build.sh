@@ -15,5 +15,5 @@ open('assets.js','w').write('// build.sh üretir\nconst ASSETS={'+',\n'.join(f'{
 P
 if [ -f v2/oda.bin ]; then C2=$(grep -o 'clang++ --target.*' build.sh | head -1 | sed 's#-o build/game.wasm#-DV2 -o build/game2.wasm#'); eval "$C2"; python3 -c "
 import base64,re
-s=open('assets.js').read();w=base64.b64encode(open('build/game2.wasm','rb').read()).decode();s=re.sub(r'wasm:\"[^\"]*\"',lambda m:'v2:1,wasm:\"'+w+'\"',s,count=1);open('v2/assets.js','w').write(s)"; cp web/index.html web/shell.js v2/; fi
+s=open('assets.js').read();w=base64.b64encode(open('build/game2.wasm','rb').read()).decode();s=re.sub(r'wasm:\"[^\"]*\"',lambda m:'v2:1,wasm:\"'+w+'\"',s,count=1);open('v2/assets.js','w').write(s)"; cp web/index.html web/shell.js v2/; H=$(cat v2/oda.bin v2/shell.js v2/assets.js | md5sum | cut -c1-8); sed -i "s/v2:1,/v2:1,v:'$H',/" v2/assets.js; sed -i "s/assets.js\"/assets.js?$H\"/;s/shell.js\"/shell.js?$H\"/" v2/index.html; fi
 cp web/index.html web/shell.js .; touch .nojekyll; ls -la assets.js build/game.wasm
