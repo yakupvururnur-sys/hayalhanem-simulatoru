@@ -5,13 +5,13 @@ W3=(1,1,1);BK=(.022,.022,.025);WARM=(1,.80,.55)
 def mats():
     mat('plaster',**{**tx('painted_plaster_wall'),'d':PH+'/t/duvar_d.png'},col=(1.15,1.15,1.15),tile=2.2,nstr=.7)
     mat('concrete',**{**tx('concrete_wall_008'),'d':PH+'/t/beton_d.png'},col=(1,1,1),tile=2.6,nstr=1.,rmul=.9)
-    mat('leather',**tx('fabric_leather_01'),col=(.98,1.02,1.0),tile=.75,nstr=.9,rmul=.72)
+    mat('leather',**{**tx('brown_leather'),'d':PH+'/t/deri_d.png'},col=(1,1,1),tile=.48,nstr=.7,rmul=.85);mat('kitap',d=PH+'/scr/kitap.png',rough=.55)
     mat('wood',**tx('oak_wood_planks'),col=(.60,.62,.66),tile=1.5,nstr=.6,rmul=.85)
     mat('walnut',**tx('fine_grained_wood'),col=(1.9,1.55,1.25),tile=.9,nstr=.5)
     mat('fabric',**tx('poly_wool_herringbone'),col=(1.5,1.5,1.52),tile=.32,nstr=1.)
-    mat('knit',**tx('knitted_fleece'),col=(1,1,1),tile=.35)
+    mat('knit',**{**tx('knitted_fleece'),'d':PH+'/t/orgu_d.png'},col=(1,1,1),tile=.35)
     mat('carpet',d=PH+'/t/carpet_d.png',nor=PH+'/t/carpet_n.png',r=None,rough=.96,tile=.5,spec=.15)
-    mat('black',col=W3,rough=.42,spec=.5);mat('matte',col=W3,rough=.8);mat('gloss',col=W3,rough=.16);mat('steel',col=(.55,.55,.57),rough=.32,metal=1);mat('chrome',col=(.78,.78,.80),rough=.12,metal=1)
+    mat('black',col=W3,rough=.42,spec=.5);mat('matte',col=W3,rough=.8);mat('gloss',col=W3,rough=.16);mat('steel',col=(.55,.55,.57),rough=.32,metal=1);mat('chrome',col=(.42,.42,.44),rough=.22,metal=1)
     mat('glassy',col=(.9,.95,.95),rough=.03,glass=1);mat('tea',col=(.42,.045,.008),rough=.05)
     mat('lampday',col=(1,.95,.88),emit=16.);mat('ledwarm',col=(1,.66,.30),emit=5.);mat('lampofis',col=(1,.94,.86),emit=42.);mat('ledcool',col=(.55,.75,1),emit=3.);mat('ledneon',col=(1,.30,.05),emit=5.)
     for s in('edit','grade','tube','board','campus','tv'):mat('scr_'+s,d=f'{PH}/scr/{s}.jpg',col=W3,rough=.2,emit=0 if s in('board','campus') else 1.4)
@@ -164,9 +164,9 @@ def meshchair():
 def arms(c):
     for s in(-1,1):
         tube([(s*.15,.435,.05),(s*.27,.43,.05),(s*.305,.47,.05),(s*.305,.62,.03)],.014,'black',tint=c,flat=1.7,seg=12,lm=.3);cushion(.085,.028,.27,'black',s*.305,.63,-.01,r=.013,puff=(0,.003,0),wr=0,cut=6,tint=c,lm=.6)
-def star(R,m):
+def star(R,m,tc=(1,1,1)):
     for i in range(5):
-        a=i*2*PI/5+.3;c,s=math.cos(a),math.sin(a);tube([(c*.03,.115,s*.03),(c*R*.45,.10,s*R*.45),(c*R*.8,.078,s*R*.8),(c*R,.072,s*R)],.023,m,flat=.7,taper=.62,seg=14)
+        a=i*2*PI/5+.3;c,s=math.cos(a),math.sin(a);tube([(c*.03,.115,s*.03),(c*R*.45,.10,s*R*.45),(c*R*.8,.078,s*R*.8),(c*R,.072,s*R)],.023,m,tint=tc,flat=.7,taper=.62,seg=14)
         with at(c*R,0,s*R,a*1.7):
             for q in(-1,1):lathe([(0,-.009),(.020,-.009),(.026,-.006),(.026,.006),(.020,.009),(0,.009)],'black',q*.014,.026,0,axis='x',tint=(.03,.03,.032),seg=24)
             tube([(0,.052,-.026),(0,.058,0),(0,.045,.024)],.013,'black',tint=(.03,.03,.032),flat=1.6,seg=10);cyl(0,.05,0,.007,.03,'steel')
@@ -174,7 +174,7 @@ def star(R,m):
 def seat(w,d,y,m,c):cushion(w,.085,d,m,0,y-.045,0,r=.036,puff=(0,.012,0),wr=.0025,cut=14,tint=c,lm=1.2,pipe=(.0028,(.25,)),bend=lambda p:p+V((0,-.55*max(0,-p.z-.13)**2*2.2,0)))
 def taskchair(c):
     """kumaş ofis koltuğu"""
-    star(.31,'black');seat(.50,.49,.455,'fabric',c)
+    star(.31,'black',(.03,.03,.033));seat(.50,.49,.455,'fabric',c)
     with at(0,.58,.255,0,rx=.10):cushion(.47,.60,.075,'fabric',0,0,0,r=.034,puff=(0,0,.012),wr=.0025,cut=16,tint=c,lm=1.2,bend=lambda p:p+V((0,0,-.45*p.x**2-.10*math.sin((p.y+.3)*4))))
     box(-.035,.035,.40,.80,.300,.322,'black',bev=.006,tint=(.03,.03,.033));box(-.035,.035,.39,.41,.10,.32,'black',bev=.006,tint=(.03,.03,.033));arms((.05,.05,.054))
 def sofa(w,m,c,n=3,D=.88,arm=.19,leg='walnut'):
@@ -200,28 +200,33 @@ def shelf(w,rows,seed,items):
         while x<w/2-.12:
             t=rnd.random()
             if t<.62:
-                n=rnd.randint(4,11)
-                for _ in range(n):
-                    me,bw=rnd.choice(BOOKS)
+                n=rnd.randint(5,12);kul=rnd.random()<.5;c=0 if kul else rnd.randrange(4,32);hh=rnd.uniform(.20,.255);same=kul or rnd.random()<.35
+                for q in range(n):
+                    bw=.034 if kul else rnd.uniform(.016,.042);cc=q%4 if kul else (c if same else rnd.randrange(4,32));bh=hh if same else rnd.uniform(.185,.265);bd=.165 if same else rnd.uniform(.13,.19)
                     if x+bw>w/2-.05:break
-                    with at(x+bw/2,y,-.045+rnd.random()*.012,BYAW):obj('book',me.copy(),0,0)
-                    x+=bw+.0015
+                    with at(x+bw/2,y,-d/2+.035+bd/2+rnd.random()*.006):book(bw,bh,bd,cc)
+                    x+=bw+.0012
                 x+=.03+rnd.random()*.1
             elif t<.72 and x<w/2-.3:asset('ceramic_vase_03',x=x+.09,y=y,z=0,sc=.62,yaw=rnd.random()*6);x+=.24
             elif t<.82 and x<w/2-.3:asset('potted_plant_04',x=x+.1,y=y,z=0,sc=.95,yaw=rnd.random()*6);x+=.26
             elif t<.90 and x<w/2-.3:asset('standing_picture_frame_01',x=x+.1,y=y,z=.02,yaw=PI/2,sc=1.);x+=.26
             else:x+=.16
-BOOKS=[];BYAW=PI
-def loadbooks():
-    asset('decorative_book_set_01');n0=[o for o in bpy.data.objects if o.name.startswith(('book_','catalogue','magazine'))]
-    for o in n0:bpy.data.objects.remove(o)
-    for n,me in LIB['decorative_book_set_01'].items():
-        if 'book_' not in n:continue
-        c=np.array([v.co for v in me.vertices]);lo,hi=c.min(0),c.max(0);q=me.copy();q.transform(M.Translation((-(lo[0]+hi[0])/2,-lo[1],-(lo[2]+hi[2])/2)))
-        for u in list(q.uv_layers)[1:]:q.uv_layers.remove(u)
-        q.uv_layers[0].name='UV'
-        for a in list(q.color_attributes):q.color_attributes.remove(a)
-        o=bpy.data.objects.new('t',q);bpy.context.scene.collection.objects.link(o);d=o.modifiers.new('d','DECIMATE');d.ratio=.12;r=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()));bpy.data.objects.remove(o);paint(r,W3);BOOKS.append((r,hi[0]-lo[0]))
+def book(w,h,d,c):
+    """kendi kitabımız: sırt -z yönünde, kapak, sayfa bloğu; tek dokudan (kitap.png)"""
+    bm=bmesh.new();U=bm.loops.layers.uv.new('UV')
+    def f(P,uv):
+        g=bm.faces.new([bm.verts.new(p) for p in P])
+        for l,t in zip(g.loops,uv):l[U].uv=t
+    def bx(a,b,uv):
+        x0,y0,z0=a;x1,y1,z1=b
+        for q in(((x0,y0,z0),(x0,y1,z0),(x1,y1,z0),(x1,y0,z0)),((x1,y0,z1),(x1,y1,z1),(x0,y1,z1),(x0,y0,z1)),((x0,y0,z1),(x0,y1,z1),(x0,y1,z0),(x0,y0,z0)),((x1,y0,z0),(x1,y1,z0),(x1,y1,z1),(x1,y0,z1)),((x0,y1,z0),(x0,y1,z1),(x1,y1,z1),(x1,y1,z0)),((x0,y0,z1),(x0,y0,z0),(x1,y0,z0),(x1,y0,z1))):f(q,uv(q))
+    cu=((c*64+32)/2048,1-1600/2048);cv=lambda q:[cu]*4;pg=lambda q:[(.05+p[0]*6+p[2]*2+.4,.02+.12*(p[1]/h)) for p in q];t=.0028
+    bx((-w/2,0,-d/2+.004),(-w/2+t,h,d/2),cv);bx((w/2-t,0,-d/2+.004),(w/2,h,d/2),cv);bx((-w/2+t,.004,-d/2+.004),(w/2-t,h-.004,d/2-.005),pg)
+    n=6;x0=(c%16)*128/2048;y0=1-(c//16)*768/2048;S=[(-w/2+w*i/n,-d/2+.004-.0055*math.sin(PI*i/n)) for i in range(n+1)]
+    for i in range(n):
+        (a,za),(b,zb)=S[i],S[i+1];ua,ub=x0+.0625*(1-i/n),x0+.0625*(1-(i+1)/n);f([(a,0,za),(a,h,za),(b,h,zb),(b,0,zb)],[(ua,y0-.375),(ua,y0),(ub,y0),(ub,y0-.375)]);f([(a,h,za),(a,h,-d/2+.006),(b,h,-d/2+.006),(b,h,zb)],[cu]*4)
+    me=bpy.data.meshes.new('book');bm.normal_update();bm.to_mesh(me);bm.free();me.materials.append(bpy.data.materials['kitap']);paint(me,W3);return obj('book',me,0,30)
+def loadbooks():pass
 def tripod(h,cam=True):
     for i in range(3):
         a=i*2*PI/3+.4;c,s=math.cos(a),math.sin(a);P=lambda r,y:V((c*r,y,s*r))
@@ -285,10 +290,10 @@ def office():
     outlet(3.4,.28,.001,0);outlet(3.5,.28,.001,0);outlet(2.6,.28,5.999,PI)
     # masa: kalın ahşap, doğal kenar
     with at(4.3,0,1.75):
-        bm=bmesh.new();bmesh.ops.create_cube(bm,size=1);bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=30,use_grid_fill=True)
+        bm=bmesh.new();bmesh.ops.create_cube(bm,size=1);bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=30,use_grid_fill=True);Q0,SD=sides(bm)
         for v in bm.verts:
             x,y,z=v.co.x*2.2,v.co.y,v.co.z;s=1 if z>0 else -1;e=.030*noise.noise(V((x*2.3,s*7,0)))+.012*noise.noise(V((x*8,s*3,1)));v.co=V((x*(1-.010*(abs(y)*2)**6),.7125+y*.075,z*(.92+2*s*e*0)+(2*abs(z))**3*(s*e+s*.018*-(abs(y)*2)**2.2-s*.010*(y+.5))))
-        fin(bm,'top','wood',(1.0,.86,.72),2.6,grain=0,smooth=50)
+        charts(bm,Q0,SD,MATS['wood']['tile'],0);fin(bm,'top','wood',(1.0,.90,.80),2.6,smooth=50)
         for s in(-1,1):
             for q in((.675,.6749,-.38,.38),):pass
             X=s*.88
@@ -309,9 +314,8 @@ def office():
     for a in((1.13,1.14,2.32,4.08),(2.16,2.17,2.32,4.08),(1.14,2.16,2.32,2.33),(1.14,2.16,4.07,4.08)):box(6.966,6.974,*a,'ledcool',bev=0,lm=0)
     asset('modern_wooden_cabinet',x=6.76,z=3.2,yaw=-PI/2,sc=(.80,.72,.80),lm=1.);y=.49
     asset('standing_picture_frame_01',x=6.74,y=y,z=2.55,yaw=PI-.2,sc=1.);asset('potted_plant_04',x=6.78,y=y,z=2.80,sc=.62);asset('ceramic_vase_03',x=6.78,y=y,z=3.95,sc=.62,tint=(.35,.33,.31))
-    for k in range(3):
-        me,bw=BOOKS[k*3]
-        with at(6.72,y+sum(b for _,b in[BOOKS[j*3] for j in range(k)])+bw/2,3.62,.1*k,rz=PI/2):obj('book',me.copy(),0,0)
+    for k,(cc,bw) in enumerate(((1,.036),(12,.028),(24,.03))):
+        with at(6.72,y+[0,.036,.064][k]+bw/2,3.62,.12*k-PI/2,rz=PI/2):book(bw,.225-.01*k,.155,cc)
     plantbig(6.35,.62,'d',1.12,1.0);asset('ceramic_pot',x=5.72,z=.52,sc=.46,yaw=1,tint=(.8,.78,.74));asset('calathea_orbifolia_01',['calathea_orbifolia_01_a'],x=5.72,y=.13,z=.52,sc=1.25,yaw=1.2);cyl(5.72,.12,.52,.09,.03,'matte',tint=(.028,.018,.012),bev=0)
     asset('potted_plant_02',x=.50,z=5.45,sc=1.05,yaw=2)
     lathe([(0,0),(.115,0),(.135,.30),(.130,.30),(.112,.012),(0,.012)],'steel',6.55,0,1.62,tint=(.12,.12,.13),lm=0)

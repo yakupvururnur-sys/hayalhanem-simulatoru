@@ -15,8 +15,22 @@ halı()
 def notr(k,o,ort,kon):# duvar dokusunu nötr renge ve hedef parlaklığa çek
     a=(np.asarray(Image.open(f'{P}/t/{k}_d.jpg').convert('RGB'),'f4')/255)**2.2;m=a.mean((0,1));l=(a/m).mean(2,keepdims=True);c=(a/m)*.35+l*.65
     Image.fromarray((np.clip((1+(c-1)*kon)*np.array(ort),0,1)**(1/2.2)*255).astype('u1')).save(f'{P}/t/{o}_d.png')
-notr('painted_plaster_wall','duvar',(.60,.595,.58),.55);notr('concrete_wall_008','beton',(.40,.405,.41),.85)
+notr('knitted_fleece','orgu',(.20,.20,.205),.9);notr('brown_leather','deri',(.30,.125,.05),1.);notr('painted_plaster_wall','duvar',(.60,.595,.58),.55);notr('concrete_wall_008','beton',(.40,.405,.41),.85)
 F=lambda s,b=1:ImageFont.truetype(next(p for p in(f'/usr/share/fonts/truetype/dejavu/DejaVuSans{"-Bold" if b else ""}.ttf',)if os.path.exists(p)),s)
+def kitap():
+    G='#d9b45a';T=[("Sözler",'#4a0d12',G),("Mektubat",'#4a0d12',G),("Lem'alar",'#4a0d12',G),("Şualar",'#4a0d12',G),('Tefsir','#10321f',G),('Hadis','#10321f',G),('Siyer','#1b2a49','#e8e2d0'),('Fıkıh','#3a2414',G),('Tarih','#6b4a24','#f3ead2'),('Sözlük','#22262c','#f7b21a'),('Şiir','#e6dfcf','#7a1c1c'),('Edebiyat','#c9bfa8','#2a2a2a'),('Ahlak','#0f3f46','#efe8d6'),('Felsefe','#d8d4cb','#1b2a49'),('Coğrafya','#5a6b3a','#f4f0e2'),('Bilim','#20242a','#9fc5e8'),('İletişim','#e9e6df','#c8431a'),('Sinema','#17181b','#e8e2d0'),('Tasarım','#c8431a','#fff4e6'),('Hukuk','#3b0f14',G),('Psikoloji','#8a8f96','#16181b'),('Eğitim','#f0b429','#1d1403'),('Mimari','#dcdad4','#33373d'),('Osmanlı','#5a1a1a',G),('Kültür','#2d4a3a','#efe8d6'),('Seyahat','#2f6078','#f4f0e2'),('Hatırat','#7b5a3a','#f3ead2'),('Mantık','#30343b','#d8dce2'),('Belagat','#16302a',G),('Hikâye','#b5533c','#fff4e6'),('Deneme','#efece4','#5a6b3a'),('Atlas','#1f3f66','#f7d98a')]
+    im=Image.new('RGB',(2048,2048),'#888');n=np.random.default_rng(8)
+    for i,(t,c,k) in enumerate(T):
+        x,y=i%16*128,i//16*768;w,h=128,768;s=Image.new('RGB',(h,w),c);d=ImageDraw.Draw(s);b=i%3
+        for q in(((26,34),(h-34,h-26)) if b<2 else ((40,42),(h-42,h-40))):d.rectangle((q[0],0,q[1],w),fill=k)
+        if b==1:d.rectangle((70,20,h-70,w-20),outline=k,width=3)
+        z=62
+        while d.textlength(t,font=F(z))>430:z-=4
+        d.text((h/2-40,w/2),t,font=F(z),fill=k,anchor='mm');d.ellipse((h-140,w/2-17,h-106,w/2+17),outline=k,width=4)
+        a=np.asarray(s.rotate(-90,expand=True),'f4').copy();a*=1+.05*n.normal(size=(h,w,1));yy=np.abs(np.linspace(-1,1,w))[None,:,None];a*=1-.12*yy**4;im.paste(Image.fromarray(np.clip(a,0,255).astype('u1')),(x,y))
+        im.paste(c,(i*64,1536,i*64+64,1664))
+    p=np.ones((384,2048,3),'f4')*np.array([222,212,188]);p*=(.86+.14*n.random((1,2048,1)));im.paste(Image.fromarray(p.astype('u1')),(0,1664));im.save(P+'/scr/kitap.png')
+kitap()
 def shot(i,w,h):
     p=f'{P}/scr/src{i}.png'
     if os.path.exists(p):im=Image.open(p).convert('RGB');k=max(w/im.width,h/im.height);im=im.resize((int(im.width*k)+1,int(im.height*k)+1),3);return im.crop((0,0,w,h))

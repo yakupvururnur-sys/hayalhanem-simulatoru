@@ -472,6 +472,7 @@ EX void init(){
 }
 #include "draw.h"
 static int fr=0;
+static float dbC[6];EX void debugCam(float x,float y,float z,float yw,float p,float f){dbC[0]=x;dbC[1]=y;dbC[2]=z;dbC[3]=yw;dbC[4]=p;dbC[5]=f;} // yakın plan denetimi
 EX void frame(float dt){dt=Clamp(dt,0,.05f);upd(dt);fr++;
   for(int s=0;s<NSH;s++)for(int f=0;f<NF;f++)nin[s][f]=baseIn[s][f];
   int vf=namT>0?2:camMode?CF[camMode-1]:pf;bool tv=!camMode&&namT<=0&&pf==0&&pl.x>-1&&pl.x<7.1f&&pl.z<6.3f&&(fr%4==0||fr<3);const int tf_=tvF;
@@ -496,6 +497,7 @@ EX void frame(float dt){dt=Clamp(dt,0,.05f);upd(dt);fr++;
   drawHinges();clocks();
   Cam c;if(namT>0){float u=5-namT;c={{-1.6f+u*.16f,-40+1.75f-u*.05f,6.6f+u*.12f},2.50f+u*.012f,-.20f,W>Ht?.95f:1.2f,W/Ht};}
   else if(camMode){c=secCam(camMode-1,W/Ht);if(c.as<1.3f)c.fov=1.35f;c.yaw+=jsin(gT*.25f)*(c.as<1.3f?.45f:camMode==3?.07f:.22f);}else{float fv=W>Ht?1.08f:1.25f;c={{pl.x,pl.y+(seatT>0?.98f:eyeH)+jsin(bob*8.7f)*.012f,pl.z},yaw,pitch,fv,W/Ht};if(rideT>.8f&&rideT<2.5f)c.e.y+=jsin(gT*41)*.0016f;g_ty=jsin(fv/2)/jcos(fv/2);g_tx=g_ty*c.as;}
+  if(dbC[5]>0){c.e={dbC[0],dbC[1],dbC[2]};c.yaw=dbC[3];c.pitch=dbC[4];c.fov=dbC[5];}
   if(shotN>0&&namT<=0){shotI=shotQ[0];shotN--;for(int i=0;i<shotN;i++)shotQ[i]=shotQ[i+1];takeShot();}
   if(tv){int k=0;for(int i=0;i<8;i++)if(CF[i]==tf_){k=i;break;}Cam q=secCam(k,16/9.f);shadowPass(tf_,q.e,1);glTex(5,T2,glAtlas());glFbo(glTvFbo());glView(0,0,640,360);glMask(1);glColMask(1);glClr(0x4100);world(q,tf_,0,1,4);}
   shadowPass(vf,c.e,0);if(V2ON&&vf==0)shadowPass(0,c.e,3);if(pre>=0){Cam q=c;q.e=q.e+off;shadowPass(pre,q.e,2);}

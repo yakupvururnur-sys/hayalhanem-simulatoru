@@ -38,14 +38,32 @@ def obj(name,me,lm,smooth=35):
 def paint(me,c):
     a=me.color_attributes.new('Col','FLOAT_COLOR','CORNER');a.data.foreach_set('color',np.tile(np.array((*c,1),'f'),len(me.loops)))
 def boxuv(me,tile,grain=None,off=None):
+    rot=me.materials[0].name=='walnut'
     u=me.uv_layers.new(name='UV');off=off or (random.random(),random.random());vs=me.vertices
     for p in me.polygons:
         n=p.normal;a=max(range(3),key=lambda i:abs(n[i]));ax=[i for i in range(3) if i!=a]
         if a==0:ax=[2,1]
         if grain is not None and ax[1]==grain:ax=ax[::-1]
-        for l in p.loop_indices:c=vs[me.loops[l].vertex_index].co;u.data[l].uv=(c[ax[0]]/tile+off[0],c[ax[1]]/tile+off[1])
+        for l in p.loop_indices:c=vs[me.loops[l].vertex_index].co;q=(c[ax[0]]/tile+off[0],c[ax[1]]/tile+off[1]);u.data[l].uv=q[::-1] if rot else q
 def fin(bm,name,m,tint=(1,1,1),lm=1.,grain=None,smooth=35):
-    me=bpy.data.meshes.new(name);bm.normal_update();bm.to_mesh(me);bm.free();me.materials.append(bpy.data.materials[m]);boxuv(me,MATS[m]['tile'],grain);paint(me,tint);return obj(name,me,lm,smooth)
+    me=bpy.data.meshes.new(name);ch=bm.loops.layers.uv.get('LMc') is not None;bm.normal_update();bm.to_mesh(me);bm.free();me.materials.append(bpy.data.materials[m])
+    if not ch:boxuv(me,MATS[m]['tile'],grain)
+    paint(me,tint);o=obj(name,me,lm,smooth);o['ch']=int(ch);return o
+def charts(bm,q,side,tile,grain=None):
+    """küpten türeyen yüzeyi altı kesintisiz parçaya açar; ölçü yay uzunluğundan gelir, doku gerilmez"""
+    U=bm.loops.layers.uv.new('UV');K=bm.loops.layers.uv.new('LMc');bm.verts.index_update();bm.faces.index_update()
+    for sd in range(6):
+        a=sd//2;b,c=[i for i in range(3) if i!=a]
+        if grain is not None and c==grain:b,c=c,b
+        F=[f for f in bm.faces if side[f.index]==sd];vs={v for f in F for v in f.verts};R=lambda v,i:round(q[v.index][i],4);kb=sorted({R(v,b) for v in vs});kc=sorted({R(v,c) for v in vs});ib={k:i for i,k in enumerate(kb)};ic={k:i for i,k in enumerate(kc)};P=np.zeros((len(kb),len(kc),3))
+        for v in vs:P[ib[R(v,b)],ic[R(v,c)]]=v.co
+        lb=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=2).mean(1))]);lc=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(P,axis=1),axis=2).mean(0))]);of=(random.random(),random.random())
+        for f in F:
+            for l in f.loops:x,y=lb[ib[R(l.vert,b)]],lc[ic[R(l.vert,c)]];l[U].uv=(x/tile+of[0],y/tile+of[1]);l[K].uv=(x+sd*20,y)
+def sides(bm):
+    bm.normal_update();bm.faces.index_update();bm.verts.index_update();o=[]
+    for f in bm.faces:a=max(range(3),key=lambda i:abs(f.normal[i]));o.append(a*2+(f.normal[a]>0))
+    return [v.co.copy() for v in bm.verts],o
 def box(x0,x1,y0,y1,z0,z1,m,bev=.003,tint=(1,1,1),lm=1.,grain=None,seg=2,skip=''):
     bm=bmesh.new();bmesh.ops.create_cube(bm,size=1);s=(x1-x0,y1-y0,z1-z0)
     for v in bm.verts:v.co=V(((x0+x1)/2+v.co.x*s[0],(y0+y1)/2+v.co.y*s[1],(z0+z1)/2+v.co.z*s[2]))
@@ -83,14 +101,21 @@ def tube(P,r,m,n=6,closed=False,seg=10,flat=1.,tint=(1,1,1),lm=0,taper=None,curv
         if up is None:up=V((0,1,0)) if abs(t.y)<.9 else V((1,0,0))
         s=t.cross(up).normalized();up=s.cross(t).normalized();k=r*(1+((taper or 1)-1)*i/(N-1))
         R.append([bm.verts.new(p+s*math.cos(a)*k+up*math.sin(a)*k*flat) for a in (2*math.pi*j/seg for j in range(seg))])
+    U=bm.loops.layers.uv.new('UV');K=bm.loops.layers.uv.new('LMc');tl=MATS[m]['tile'];ln=[0];cr=2*math.pi*r/seg
+    for i in range(N):ln.append(ln[-1]+(Q[(i+1)%N]-Q[i]).length)
     for i in range(N if closed else N-1):
         a,b=R[i],R[(i+1)%N]
-        for j in range(seg):bm.faces.new((a[j],a[(j+1)%seg],b[(j+1)%seg],b[j]))
-    if not closed:bm.faces.new(R[0][::-1]);bm.faces.new(R[-1])
+        for j in range(seg):
+            f=bm.faces.new((a[j],a[(j+1)%seg],b[(j+1)%seg],b[j]))
+            for l,(u,v) in zip(f.loops,((ln[i],j),(ln[i],j+1),(ln[i+1],j+1),(ln[i+1],j))):l[U].uv=(u/tl,v*cr/tl);l[K].uv=(u,v*cr)
+    if not closed:
+        for z,c in enumerate((R[0][::-1],R[-1])):
+            f=bm.faces.new(c)
+            for j,l in enumerate(f.loops):p=(r*math.cos(2*math.pi*j/seg)+z*9+30,r*math.sin(2*math.pi*j/seg)-9);l[K].uv=p;l[U].uv=(p[0]/tl,p[1]/tl)
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces);return fin(bm,'tube',m,tint,lm,smooth=50)
 def cushion(w,h,d,m,x=0,y=0,z=0,r=.05,puff=(0,.02,0),wr=.004,cut=14,tint=(1,1,1),lm=1.,pipe=None,bend=None,seed=None):
     """yumuşak yastık: yuvarlak kenar, şişkin yüz, kırışık ve biye. merkez x,z; alt kenar y"""
-    s=random.random()*50 if seed is None else seed;bm=bmesh.new();bmesh.ops.create_cube(bm,size=2);bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=cut,use_grid_fill=True);H=V((w/2,h/2,d/2));r=min(r,min(H)*.98)
+    s=random.random()*50 if seed is None else seed;bm=bmesh.new();bmesh.ops.create_cube(bm,size=2);bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=cut,use_grid_fill=True);Q0,SD=sides(bm);H=V((w/2,h/2,d/2));r=min(r,min(H)*.98)
     for v in bm.verts:
         q=v.co.copy();e=V([math.copysign(abs(c)**.8,c) for c in q]);p=V([e[i]*H[i] for i in range(3)]);c=V([max(-H[i]+r,min(H[i]-r,p[i])) for i in range(3)]);dd=p-c
         if dd.length>1e-6:p=c+dd.normalized()*r
@@ -99,11 +124,11 @@ def cushion(w,h,d,m,x=0,y=0,z=0,r=.05,puff=(0,.02,0),wr=.004,cut=14,tint=(1,1,1)
             o=[k for k in range(3) if k!=i]
             if abs(q[i])>.999:p[i]+=math.copysign(puff[i]*f[o[0]]*f[o[1]],q[i])
         ed=max(sorted(abs(c) for c in q)[1],0)
-        k=noise.noise(V((p.x*7+s,p.y*7,p.z*7)))*.7+noise.noise(V((p.x*22+s,p.y*22,p.z*22)))*.35;rd=abs(noise.noise(V((p.x*15+s,p.y*15,p.z*15))))*ed**6
-        p+=n*(wr*(k-rd*1.3))
+        k=noise.noise(V((p.x*5+s,p.y*5,p.z*5)))+noise.noise(V((p.x*11+s,p.y*11,p.z*11)))*.28
+        p+=n*(wr*k)
         if bend:p=bend(p)
         v.co=p+V((x,y+h/2,z))
-    o=fin(bm,'cushion',m,tint,lm,smooth=60)
+    charts(bm,Q0,SD,MATS[m]['tile']);o=fin(bm,'cushion',m,tint,lm,smooth=60)
     if pipe:
         for yy in pipe[1]:
             P=[]
