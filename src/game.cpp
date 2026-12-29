@@ -283,7 +283,7 @@ static void story(){ // sahne kurulumu
   leader=add(1,-.3f,4.6f,-1.2f,STAND);ppl[leader].vest=1;ppl[leader].cap=0;ppl[leader].vestc=.3f;ppl[leader].shirt={.66f,.67f,.68f};
   server=add(1,4.6f,7.98f,0,STAND);ppl[server].shirt={.035f,.037f,.042f};ppl[server].vest=2;ppl[server].cap=1;
   smLead=add(0,-1.9f,2.10f,3.14159f,TYPE,.50f);add(0,-3.5f,2.10f,3.14159f,TYPE,.50f);add(0,-3.5f,4.32f,0,TYPE,.50f);populate();
-  static const char*gn[]={"Ana Grup","İKA Ekibi","Sosyal Medya","İletişim","İçeri Ekibi","Kampüs Grubu","Maneviyat","İçerik Ar-Ge","Malzeme Giriş Çıkış","Gençlik Dersi"};static const int gc[]={7,4,5,4,8,5,14,6,9,17};for(int i=0;i<10;i++)uiGroup(i,gn[i],gc[i]);
+  static const char*gn[]={"Ana Grup","İKA Ekibi","Sosyal Medya","İletişim","İçeri Ekibi","Kampüs Grubu"};static const int gc[]={7,4,5,4,8,5};for(int i=0;i<6;i++)uiGroup(i,gn[i],gc[i]);
   uiMsg(G_IC,"Harun Şimşek","Yatsıdan sonra 2. katın çarşafları değişecek abi.",0);uiMsg(G_IL,"Ömer Tuna","Bugün 34 arama yapıldı, 6 yeni düzenli destekçi var.",0);uiMsg(G_KA,"Bilal Çetin","Üniversitedeki stant izni çıktı elhamdülillah.",0);uiMsg(G_SM,ppl[smLead].name,"Yeni video kurguda, akşama hazır olur inşallah.",0);uiMsg(G_IKA,ppl[recep].name,"3. kat açık, çay demlendi.",0);
   stats();}
 static void talkTo(int i){talking=i;dlg=0;Person&q=ppl[i];
@@ -408,7 +408,7 @@ static void world(const Cam&c,int fl,float cube,int slot=0,int flags=0){CamM m=c
     glEn(BLEND);glBlend(0x302,0x303);glUse(pB);glM4(pBv,m.vp.m);glBindVao(vaoB);glBind(AB,vbB);glData(AB,bl,n*24,DYN);glDraw(TRI,0,n);
     {int n=glassGeo(fl);if(n){glDis(CULL);setP(pG,c,m,fl,cube,er);glBindVao(vaoG);glBind(AB,vbG);glData(AB,gb,n*12,DYN);glDraw(TRI,0,n);glEn(CULL);}}glDis(BLEND);}
   glMask(1);expo=keep;}
-static Cam secCam(int k,float as){static const float C[8][5]={{-.35f,2.75f,5.65f,-.95f,-.40f},{-6.5f,2.8f,14.4f,.95f,-.30f},{6.7f,2.75f,8.55f,-.54f,-.42f},{20.6f,2.7f,8.2f,-1.52f,-.20f},{6.7f,2.8f,8.8f,-.75f,-.42f},{-6.6f,2.9f,8.9f,.95f,-.28f},{-11.f,6.5f,-9.f,2.75f,-.12f},{-15.f,6.5f+SLP,49.5f,.85f,-.22f}};const float*q=C[k];return{{q[0],FYof(CF[k])+q[1],q[2]},q[3],q[4],1.22f,as};}
+static Cam secCam(int k,float as){static const float C[8][5]={{-.35f,2.75f,5.65f,-.95f,-.40f},{-6.7f,2.35f,9.6f,1.46f,-.22f},{6.75f,2.28f,8.2f,-.54f,-.30f},{20.7f,2.6f,7.35f,-1.57f,-.20f},{6.7f,2.8f,8.8f,-.75f,-.42f},{20.7f,3.3f,8.8f,-1.12f,-.24f},{-11.f,6.5f,-9.f,2.75f,-.12f},{-15.f,6.5f+SLP,49.5f,.85f,-.22f}};const float*q=C[k];return{{q[0],FYof(CF[k])+q[1],q[2]},q[3],q[4],1.22f,as};}
 EX void resize(int w,int h){W=w;Ht=h;glScene(w,h);}
 EX void init(){
   buildWorld();packLM(LMDENS);for(int i=0;i<27;i++)slotRect(i,slots[i].r);
