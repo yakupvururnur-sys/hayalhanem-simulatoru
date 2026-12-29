@@ -1,7 +1,7 @@
 #!/bin/bash
 # Kullanım: ./build.sh [ışık örnek sayısı]  (sayı verilirse ışık yeniden hesaplanır)
 set -e; cd "$(dirname "$0")"; mkdir -p build
-if [ -n "$1" ] || [ ! -f build/lm0.ppm ]; then clang++ -O3 -march=native -ffast-math -std=c++17 tools/bake.cpp -o build/bake -lpthread; ./build/bake "${1:-64}"; fi
+if [ -n "$1" ] || [ ! -f build/lm0.ppm ]; then clang++ -O3 -march=native -ffast-math -std=c++17 tools/bake.cpp -o build/bake -lpthread; ./build/bake "${1:-36}"; fi
 clang++ --target=wasm32 -O3 -ffast-math -std=c++17 -nostdlib -fno-exceptions -fno-rtti -fno-threadsafe-statics -mbulk-memory -fvisibility=hidden -Wl,--no-entry -Wl,--allow-undefined -Wl,--export-dynamic -Wl,-z,stack-size=1048576 -Wl,--strip-all src/game.cpp -o build/game.wasm
 python3 - <<'P'
 import base64,io

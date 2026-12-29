@@ -25,30 +25,47 @@ static const Ev EV[]={
 {G_IL,"Yardım kolileri hazır abi, dağıtıma çıkılacak. Kimler gitsin?",{"Gönüllülerle beraber gidilsin.","Mahalle mahalle liste yapın.","Ben de geliyorum."},{"Çocukların yüzü güldü abi.","Kimse atlanmadı abi.","Sen gelince herkes şevke geldi abi."},{{3,-1,-8,3,0},{1,1,-8,4,0},{4,-1,-8,3,0}}},
 {G_SM,"Bu hafta bir yazar konuk geliyor abi. Söyleşi mi, konferans mı yapalım?",{"Samimi bir söyleşi olsun.","Salonda konferans olsun.","İkisi de; kısa kesitleri Asosyal çıkarsın."},{"Çok güzel sohbet oldu abi.","Salon doldu taştı abi.","Yetiştik abi ama yorulduk."},{{2,0,0,2,25},{0,-1,0,4,20},{1,-3,0,4,60}}},
 {G_SM,"Sohbetleri podcast olarak da yayınlayalım mı abi?",{"Evet, arşivi de yükleyin.","Önce son bölümlerle deneyin.","Ses temizliği bitmeden olmasın."},{"Yolda dinleyenler yazmaya başladı abi.","Güzel başladı abi.","Tamam abi, sesi düzeltiyoruz."},{{0,-2,0,2,50},{0,0,0,1,25},{0,1,0,1,0}}},
-{G_IL,"Ankara ve İstanbul'dan arkadaşlar gelmek istiyor abi, iki gün kalacaklar.",{"Buyursunlar, 2. katı hazırlayın.","Cumartesi sohbetine denk getirin.","Bu sefer biz gidelim."},{"Hasret giderdik abi.","Cumartesi çok kalabalık olacak abi.","Yola çıkan ekip hazır abi."},{{4,-1,-4,1,0},{3,0,-3,3,10},{2,-2,-7,3,5}}}};
+{G_IL,"Ankara ve İstanbul'dan arkadaşlar gelmek istiyor abi, iki gün kalacaklar.",{"Buyursunlar, 2. katı hazırlayın.","Cumartesi sohbetine denk getirin.","Bu sefer biz gidelim."},{"Hasret giderdik abi.","Cumartesi çok kalabalık olacak abi.","Yola çıkan ekip hazır abi."},{{4,-1,-4,1,0},{3,0,-3,3,10},{2,-2,-7,3,5}}},
+{G_ANA,"Abi cumartesi için kim gelecek diye sordum, üç kişi hiç dönmedi.",{"Hepsini tek tek etiketle.","Ben yazarım, sen devam et.","Dönmeyene otopark var, öyle yaz."},{"Etiketledim abi, bir anda herkes yazdı.","Senin adını görünce cevaplar yağdı abi.","Üçü de iki dakikada döndü abi."},{{0,2,0,0,0},{1,2,0,0,0},{-2,4,0,0,0}}},
+{G_ANA,"%s bugün üçüncü kez geç kaldı abi. Ekip bekledi.",{"Yarın ilk o gelsin, kapıyı o açsın.","Bir derdi mi var, sorun.","Bu hafta bulaşık onda."},{"Anahtarı verdim abi, gözü korktu.","Annesi hastaymış abi, kimseye söylememiş.","Eldivenleri taktı abi, söylenmiyor."},{{0,3,0,0,0},{5,0,0,0,0},{-1,3,0,0,0}}},
+{G_IC,"3. katın halısına çay döküldü abi, leke çıkmıyor.",{"Profesyonel yıkama çağırın.","Karbonatla deneyin.","O karo halıyı değiştirin."},{"Geldiler abi, yepyeni oldu.","Çıktı abi, annemin yöntemi.","Değişti abi, yedek karo varmış."},{{0,1,-5,0,0},{1,1,0,0,0},{0,1,-2,0,0}}},
+{G_IC,"Asansör iki kat arasında durdu abi, içinde iki kişi var!",{"Servisi arayın, konuşup sakinleştirin.","Ben geliyorum.","Tezahürat yapın, moral olsun."},{"Çıktılar abi, içeride ezber yapmışlar.","Sen gelince çalıştı abi.","Gülmekten korkmayı unuttular abi."},{{1,1,-3,0,0},{3,0,0,0,0},{4,-1,-3,0,0}}},
+{G_SM,"Yeni çektiğimiz videonun sesi bozuk abi. Akşam yayında olacaktı.",{"Baştan çekin, acele etmeyin.","Altyazıyla kurtarın.","Yayını yarına alın, açıklama yapın."},{"Çektik abi, ikinci daha güzel oldu.","Fena olmadı abi ama içime sinmedi.","Duyurduk abi, anlayışla karşıladılar."},{{0,-2,0,2,20},{0,1,0,-2,10},{1,1,0,1,-5}}},
+{G_SM,"Bir takipçi videoyu izleyip babasıyla barışmış abi, uzun uzun yazmış.",{"İzin alıp isimsiz paylaşın.","Arayın, cumartesiye davet edin.","Bize kalsın, mahrem olsun."},{"Çok kişi ağlamış abi.","Babasıyla geliyorlar abi!","Haklısın abi, dua ettik."},{{2,0,0,3,55},{4,0,0,2,15},{2,0,0,2,0}}},
+{G_SM,"%s iki gündür kısa video atmıyor abi, sırası onundu.",{"Etiketliyorum, cevap versin.","İşi bölüşün, yükü hafiflesin.","Akşama kadar gelmezse otopark."},{"Hemen yazdı abi, bilgisayarı bozulmuş.","Rahatladı abi, teşekkür etti.","Bir saatte üç video geldi abi."},{{0,2,0,0,10},{3,1,0,0,5},{-2,3,0,0,25}}},
+{G_IL,"Bir destekçimiz yanlışlıkla iki kere göndermiş abi.",{"Hemen iade edin, teşekkür edin.","Arayıp soralım.","Gelecek aya sayalım mı diye sorun."},{"Çok şaşırdı abi, 'size güvenim arttı' dedi.","Kalsın dedi abi, hayrına olsun.","Kabul etti abi."},{{0,0,-5,5,0},{0,0,7,2,0},{0,1,0,2,0}}},
+{G_IL,"Aylık raporda bir kalem yanlış girilmiş abi. Kimse fark etmedi.",{"Düzeltip açıkça duyurun.","Sessizce düzeltin.","Baştan hazırlayın, iki kişi kontrol etsin."},{"Takdir ettiler abi.","Düzelttik abi, içim pek rahat değil.","Bitti abi, bu sefer kuruşu kuruşuna."},{{1,0,0,4,0},{-1,0,0,-1,0},{0,1,0,2,0}}},
+{G_KA,"Üniversitedeki standın yanına bangır bangır müzik kurdular abi.",{"Çay ikram edip tanışın.","Yer değiştirin.","Sabredin, akşama toplarlar."},{"Arkadaş olduk abi, ikisi cumartesi geliyor!","Daha işlek yer bulduk abi.","Sesimiz kısıldı abi."},{{4,0,-1,3,10},{0,1,0,2,10},{0,-2,0,0,0}}},
+{G_KA,"%s stant malzemelerini kaybetmiş abi, afişler yok.",{"Beraber yenisini yapın.","Masrafını ekipten değil bizden karşılayın.","Bir daha emanet almasın."},{"Yenisi daha güzel oldu abi.","Çok mahcup oldu abi, teşekkür etti.","Üzüldü abi, biraz ağır oldu galiba."},{{3,0,-1,1,0},{2,0,-3,0,0},{-4,1,0,0,0}}},
+{G_IKA,"Misafirlerden biri sürekli fotoğraf çekiyor abi, rahatsız olanlar var.",{"Güzelce rica edin.","Hatıra fotoğrafı çekip gönlünü alın.","Lütfü bu, idare edin."},{"Özür diledi abi, sildi.","Çok mutlu oldu abi, telefonu cebine koydu.","Bir saat daha çekti abi."},{{1,1,0,1,0},{3,0,0,2,0},{-1,0,0,-1,0}}},
+{G_IKA,"Anne babasıyla gelen bir genç var abi. Ailesi biraz endişeli.",{"Ofise buyursunlar, ben ağırlayayım.","Katları gezdirin, çay ikram edin.","Mutfakta beraber yemek yesinler."},{"Babası giderken sarıldı abi.","İçleri rahatladı abi.","Annesi tarif istedi abi!"},{{2,-1,0,4,0},{1,0,0,3,0},{4,0,-1,3,0}}},
+{G_IKA,"Dersten sonra iki grup tartışmış abi, sesler yükselmiş.",{"İkisini de çağırın, dinleyeyim.","Çayı koyun, aynı masaya oturtun.","Uyarı yazıyorum."},{"Özür dilediler abi.","On dakikada gülüşmeye başladılar abi.","Sustular abi ama soğuklar."},{{3,1,0,0,0},{5,0,0,0,0},{-2,1,0,0,0}}}};
 const int NEV=sizeof(EV)/sizeof(EV[0]);
 static const char*GN[]={"Selim","Oğuz","Cemil","Rıdvan","Tarık","Okan","Volkan","Sinan","Umut","Kaan"};
 static const char*GT[3][3]={{"dersin ortasında hizmeti anlatıyorduk, konuyu yarım saat bardağın hangi elle tutulacağına getirdi.","yeni gelen gencin derdini dinlerken araya girip sakalının boyunu sordu, çocuk çekindi.","kampüs için ne yapabiliriz dedik, 'önce şu terlikler düzelsin' deyip başka konu açtırmadı."},
  {"herkese 'abi sen efsanesin' deyip fotoğraf istiyor. Derste ne anlatıldı dedik, başka şeyden bahsetti.","üç saattir konuşuyor abi, ne dediğini biz de anlamadık. Sürekli hayranım diyor.","'ben de buranın müdürü olurum' dedi, sonra asansörde kayboldu."},
  {"her gün Risale okuyormuş, takıldığı yerleri not almış. Sessiz ama çok dikkatli.","ders videolarını baştan sona dinlemiş. 'Ben ne iş yapabilirim' diye sordu, bardakları yıkadı.","Risale okumak istiyor, nereden başlayacağını sordu. İki arkadaşını da getirecek."}};
 static const char*TAGS[3]={"Çok mübarek","Lütfü","Gelecek vaad ediyor"};
-static int trayN=0,sohA=0,sohB=0,served=0,mekA=0,mekB=0,outA=0,ct=0,ctQ=0,ctInv=0;static bool cupOn[96],ctOn=false,ctDone=false,ctAsk=false;
+static int trayN=0,sohA=0,sohB=0,served=0,mekA=0,mekB=0,outA=0,ct=0,ctQ=0,ctInv=0;static bool cupOn[190],ctOn=false,ctDone=false,ctAsk=false;
+static int ilA=0,kaA=0,nmA=0,nmB=0,clA=0,emo[3],pkLv=-1;static int visI();static void visEnd();static void updVis(float);static void updGroups(float);static void info6();static void photoMsg(int,int,const char*,int,int);
 static int day=1,lvl=0,evI=-1,evOld[4]={-1,-1,-1,-1},evOn=0,gty=0,vk=0,vkOn=-1,parkI=-1,nob=0,task=0,tf=0,audA,audB,yayA,yayB,cand=9;static bool won=false,sohOn=false,sohDone=false,trip=false,loaded=false,ses=false;
 static float tod=450,para=250000,evT=12,evW=0,vkT=0,parkT=0,shT=0,seatT=0,dayK=1;static V3 pkP;static int pkF,pkPose;static float pkY,pkS;
 static char fb[700];static int fn_;static void fs0(){fn_=0;fb[0]=0;}static void fs(const char*s){while(*s&&fn_<698)fb[fn_++]=*s++;fb[fn_]=0;}
 static void fnum(int v){if(v<0){fs("-");v=-v;}char t[16];int n=0,k=0;do{if(k&&k%3==0)t[n++]='.';t[n++]='0'+v%10;v/=10;k++;}while(v);char o[2]={0,0};while(n){o[0]=t[--n];fs(o);}}
-static const char*rnm(){return ppl[(int)(rf()*20)%20==6?3:(int)(rf()*20)%20].name;}
+static const char*rnm(){static const u8 a[]={0,1,6,7,8,9,10,11,12,13,14,15,16,17,18,19};static int l=-1;int r;do r=(int)(rf()*16)%16;while(r==l);l=r;return ppl[a[r]].name;}
 static const char*fmt(const char*t){fs0();char o[2]={0,0};while(*t){if(t[0]=='%'&&t[1]=='s'){fs(rnm());t+=2;}else{o[0]=*t++;fs(o);}}return fb;}
 static const char*DN[]={"Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"};
 static void money(float k){para+=k*1000;if(para<0)para=0;stats();}
-static void toPark(int i){Person&q=ppl[i];parkI=i;parkT=0;pkP=q.p;pkF=q.fl;pkPose=q.pose;pkY=q.yaw;pkS=q.seat;q.fl=6;q.p={3.0f,-120,-8.12f};q.yaw=0;q.pose=SIT;q.seat=.45f;}
-static void fromPark(){if(parkI<0)return;Person&q=ppl[parkI];q.fl=pkF;q.p=pkP;q.yaw=pkY;q.pose=pkPose;q.seat=pkS;parkI=-1;}
+static void pkBack(int i){Person&q=ppl[i];q.fl=pkF;q.p=pkP;q.yaw=pkY;q.pose=pkPose;q.seat=pkS;q.np=0;}
+static void toPark(int i){if(pkLv>=0){pkBack(pkLv);pkLv=-1;}Person&q=ppl[i];parkI=i;parkT=0;pkP=q.p;pkF=q.fl;pkPose=q.pose==WALK?STAND:q.pose;pkY=q.yaw;pkS=q.seat;q.fl=6;q.seat=.45f;q.p={-3.0f,-120,13.6f};q.yaw=0;V3 p[]={{-3,-120,7.2f},{.6f,-120,.5f},{1.5f,-120,-7.2f},{2.4f,-120,-7.5f},{3.0f,-120,-8.12f}};go(q,p,5,SIT,0);}
+static void fromPark(bool walk=false){if(parkI<0)return;int i=parkI;parkI=-1;if(!walk){pkBack(i);return;}Person&q=ppl[i];V3 p[]={{2.4f,-120,-7.5f},{1.5f,-120,-7.2f},{.6f,-120,.5f},{-3,-120,7.2f},{-3,-120,14.1f}};go(q,p,5,STAND,3.14f);pkLv=i;}
 static void sys(const char*w,const char*t){talking=-2;uiSay(w,t);}
 static void sysEnd(){talking=-1;uiSay("","");}
 static void crowd(bool on,int lim=99){for(int i=audA;i<audB;i++){ppl[i].on=on&&i-audA<lim;cupOn[i]=false;}trayN=served=0;}
 static void circle2(bool on){for(int i=mekA;i<mekB;i++)ppl[i].on=on;}
 static int circ(){int d=(day-1)%7;return d==0||d==4?1:d==2?2:0;}
-static void startDay(){tod=450;vk=0;vkOn=-1;evOn=0;evT=10;sohOn=sohDone=ses=false;trip=false;task=0;ctOn=ctDone=ctAsk=false;ctInv=0;circle2(false);crowd(false);fromPark();pages=0;phase=-1;uiVakit("");for(int g=0;g<6;g++)uiReplyClear(g);uiObj("Masana geç, sabah okumasını yap (20 sayfa)");uiClock(day,(int)tod);stats();}
+static void namSet(bool on);static void critReset();
+static void startDay(){tod=450;vk=0;vkOn=-1;evOn=0;evT=10;sohOn=sohDone=ses=false;trip=false;visEnd();critReset();if(pkLv>=0){pkBack(pkLv);pkLv=-1;}task=0;ctOn=ctDone=ctAsk=false;ctInv=0;circle2(false);crowd(false);fromPark();pages=0;phase=-1;uiVakit("");for(int g=0;g<6;g++)uiReplyClear(g);uiObj("Masana geç, sabah okumasını yap (20 sayfa)");uiClock(day,(int)tod);stats();}
 static void afterRead(){pT=0;if(day==1){phase=0;uiObj("Tableti aç, Ana Grup'a düşecek malumatı bekle");return;}
   if(day%7==0){phase=200;sys("Pazar","Bugün pazar. Vakıflarla aramızda yaylaya çıkıyor muyuz?");uiChoice(40,"Çıkıyoruz, minibüsü hazırlayın");uiChoice(41,"Bugün binada kalalım");uiEnd();return;}
   phase=100;ct=circ();uiObj(ct==1?"Bu akşam 21.00'de 4. katta müzakere var":ct==2?"Bu akşam 21.00'de İletişim salonunda mektup okuma var":day%7==6?"Bugün cumartesi: 20.00'de 4. katta sohbet var":"İşler açıldı: malumatları takip et, katları dolaş");}
@@ -60,19 +77,24 @@ EX float saveGet(int i){switch(i){case 0:return day;case 1:return (int)(subs/100
 EX void saveSet(int i,float v){switch(i){case 0:day=(int)v;break;case 1:subs=v*1000.0;break;case 2:subs+=v;break;case 3:st[0]=v;break;case 4:st[1]=v;break;case 5:st[3]=v;break;case 6:para=v;break;case 7:lvl=(int)v;break;case 8:won=v>.5f;break;}}
 EX void begin(){startDay();uiStudio(lvl,60000*(lvl+1));}
 EX void upgrade(){float c=60000.f*(lvl+1);if(lvl>=8)return;if(para<c){uiToast("Bütçe yetmiyor");return;}para-=c;lvl++;stats();uiStudio(lvl,60000*(lvl+1));uiToast("Stüdyo gelişti, videolar daha çok izlenecek");uiSave();}
-EX void joinVakit(){if(vkOn<0||pf==7||eleT>0||talking!=-1)return;static const char*n[]={"Öğle","İkindi","Akşam","Yatsı"};fs0();fs(n[vkOn]);fs(" namazı, cemaatle");uiFade(fb);vkOn=-1;uiVakit("");tod+=12;bump(0,.012f);bump(1,.02f);uiToast("Allah kabul etsin. Muhabbet arttı.");}
+EX void joinVakit(){if(vkOn<0||pf==7||eleT>0||talking!=-1||rideT>=0||namT>0)return;vkOn=-1;uiVakit("");tod+=12;bump(0,.012f);bump(1,.02f);if(camMode)camMode=0;namT=5;namSet(true);}
+static bool namSv[190];static void namSet(bool on){for(int i=audA;i<audB;i++){if(on){namSv[i]=ppl[i].on;ppl[i].on=false;}else ppl[i].on=namSv[i];}for(int i=nmA;i<nmB;i++)ppl[i].on=on;}
+static int sndr(int g){int a[]={6,0,8,ilA,13,kaA};return a[g];}
 static void launch(){evOn=0;evW=0;float r=rf();
   if(day%7==6&&!ses&&tod>840){ses=true;evI=1;evOn=1;uiMsg(G_IC,ppl[13].name,"Abi akşamki sohbet için 4. kattaki ses sistemi cızırdıyor.",0);}
-  else if(r<.20f){evOn=2;gty=(int)(rf()*3)%3;guest=(int)(rf()*10)%10;fs0();fs("Abi bir misafir var, ");fs(GN[guest]);fs(": ");fs(GT[gty][(int)(rf()*3)%3]);fs(" Nasıl yazalım?");uiMsg(G_IKA,ppl[seatIka].name,fb,0);for(int i=0;i<3;i++)uiReply(G_IKA,i,TAGS[i]);}
-  else if(r<.34f&&parkI<0){static const int c[4]={9,10,11,12};cand=c[(int)(rf()*4)%4];evOn=3;fs0();fs("Abi ");fs(ppl[cand].name);fs(" patladı valla. Ödevi üst üste yapmadı. Ne yapalım?");uiMsg(G_ANA,ppl[smLead].name,fb,0);uiReply(G_ANA,0,"Otopark cezası. Bitirmeden Hayalhanem'e girmeyecek.");uiReply(G_ANA,1,"Bir gün daha süre verin.");uiReply(G_ANA,2,"Bana gelsin, önce bir konuşalım.");}
-  else{evOn=1;for(int k=0;k<12;k++){evI=(int)(rf()*NEV)%NEV;bool b=false;for(int o:evOld)b|=o==evI;if(!b)break;}for(int k=3;k;k--)evOld[k]=evOld[k-1];evOld[0]=evI;static const int snd_[]={6,0,8,3,13,2};uiMsg(EV[evI].g,ppl[snd_[EV[evI].g]].name,fmt(EV[evI].t),0);}
+  else if(r>.80f){evOn=6;evW=20;info6();}
+  else if(r<.17f){evOn=2;gty=(int)(rf()*3)%3;guest=(int)(rf()*10)%10;fs0();fs("Abi bir misafir var, ");fs(GN[guest]);fs(": ");fs(GT[gty][(int)(rf()*3)%3]);fs(" Nasıl yazalım?");{static const u8 gp[3]={2,3,4};photoMsg(G_IKA,seatIka,fb,gp[guest%3],-1);}for(int i=0;i<3;i++)uiReply(G_IKA,i,TAGS[i]);}
+  else if(r<.27f&&parkI<0){static const int c[4]={9,10,11,12};cand=c[(int)(rf()*4)%4];evOn=3;fs0();fs("Abi ");fs(ppl[cand].name);fs(" patladı valla. Ödevi üst üste yapmadı. Ne yapalım?");uiMsg(G_ANA,ppl[smLead].name,fb,0);uiReply(G_ANA,0,"Otopark cezası. Bitirmeden Hayalhanem'e girmeyecek.");uiReply(G_ANA,1,"Bir gün daha süre verin.");uiReply(G_ANA,2,"Bana gelsin, önce bir konuşalım.");}
+  else{evOn=1;for(int k=0;k<12;k++){evI=(int)(rf()*NEV)%NEV;bool b=false;for(int o:evOld)b|=o==evI;if(!b)break;}for(int k=3;k;k--)evOld[k]=evOld[k-1];evOld[0]=evI;uiMsg(EV[evI].g,ppl[sndr(EV[evI].g)].name,fmt(EV[evI].t),0);}
   if(evOn==1)for(int i=0;i<3;i++)uiReply(EV[evI].g,i,fmt(EV[evI].o[i]));
-  snd(0,.7f,0);uiObj("Yeni malumat var: tabletten cevap ver");}
+  snd(0,.7f,0);uiObj(evOn==6?"Ana Grup'a fotoğraflı malumat geldi":"Yeni malumat var: tabletten cevap ver");}
 static void evDone(){evOn=0;evT=26+rf()*22;uiObj(sohOn&&!sohDone?"Cumartesi sohbeti başladı: asansörle 4. kata gel":"Katları dolaş, malumatları takip et");}
+static void emoAns(int g,int c);
 static bool lifeReply(int g,int c){if(phase!=100||!evOn)return false;
-  if(evOn==1&&EV[evI].g==g){const Ev&e=EV[evI];uiReplyClear(g);uiMsg(g,"Ofis 1",fmt(e.o[c]),1);static const int s_[]={6,0,8,3,13,2};uiMsg(g,ppl[s_[g]].name,fmt(e.r[c]),0);bump(0,e.e[c][0]*.01f);bump(1,e.e[c][1]*.01f);money(e.e[c][2]);bump(3,e.e[c][3]*.01f);subs+=e.e[c][4]*100;evDone();return true;}
+  if(evOn==1&&EV[evI].g==g){const Ev&e=EV[evI];uiReplyClear(g);uiMsg(g,"Ofis 1",fmt(e.o[c]),1);uiMsg(g,ppl[sndr(g)].name,fmt(e.r[c]),0);bump(0,e.e[c][0]*.01f);bump(1,e.e[c][1]*.01f);money(e.e[c][2]);bump(3,e.e[c][3]*.01f);subs+=e.e[c][4]*100;evDone();return true;}
   if(evOn==2&&g==G_IKA){uiReplyClear(g);uiMsg(g,"Ofis 1",TAGS[c],1);uiTag(GN[guest],TAGS[c]);static const char*ok[3]={"Aynen abi, çok mübarek.","Lütfü bu ya, tamam abi.","Derslere yazıyorum abi, sahip çıkacağız."};if(c==gty){bump(1,.02f);bump(3,.01f);uiMsg(g,ppl[seatIka].name,ok[c],0);}else{bump(1,-.01f);uiMsg(g,ppl[seatIka].name,"Emin misin abi? Bana öyle gelmedi ama yazıyorum.",0);}evDone();return true;}
   if(evOn==3&&g==G_ANA){uiReplyClear(g);static const char*r[]={"Otopark cezası. Bitirmeden Hayalhanem'e girmeyecek.","Bir gün daha süre verin.","Bana gelsin, önce bir konuşalım."};uiMsg(g,"Ofis 1",r[c],1);if(c==0){toPark(cand);uiTag(ppl[cand].name,"Otoparkta");bump(1,.03f);bump(0,-.015f);uiMsg(g,ppl[smLead].name,"Tamam abi, defterini alıp karşıdaki otoparka gitti.",0);}else if(c==1){uiTag(ppl[cand].name,"Son şans");bump(0,.015f);bump(1,-.015f);uiMsg(g,ppl[smLead].name,"Söyledim abi, son şansı.",0);}else{uiTag(ppl[cand].name,"Görüşüldü");bump(0,.03f);uiMsg(g,ppl[smLead].name,"İyi geldi abi, akşama yapacağım diyor.",0);}evDone();return true;}
+  if(evOn==6&&g==G_ANA){uiReplyClear(g);emoAns(g,c);bump(0,.008f);evDone();return true;}
   if(evOn==4&&g==G_ANA){uiReplyClear(g);static const char*r[]={"Gelecek vaad eden iki kişiyi çağırın.","Uzun zamandır destek olan esnaf abileri çağırın.","Geçen günkü Lütfü'yü de alın, renk olsun."},*a[]={"Çok sevinirler abi, haber veriyorum.","Tamam abi, işten çıkıp geliyorlar.","Emin misin abi? Peki, haber verelim."};uiMsg(g,"Ofis 1",r[c],1);uiMsg(g,ppl[leader].name,a[c],0);ctInv=c;evDone();uiObj(ct==1?"21.00'de 4. katta müzakere var":"21.00'de İletişim salonunda mektup okuma var");return true;}
   return false;}
 static void goYayla(){pf=7;pl={2.5f,-140,6.0f};yaw=-.25f;pitch=0;tod=630;phase=210;trip=true;task=0;vkOn=-1;uiVakit("");uiObj("Yayladasın: önce ateşi yak");uiClock(day,(int)tod);}
@@ -89,7 +111,9 @@ static bool lifeChoose(int c){if(talking!=-2)return false;
   if(c>=45&&c<=47){if(c==45){bump(1,.02f);bump(3,.01f);}if(c==46)bump(0,.04f);if(c==47)bump(1,.04f);sysEnd();uiFade("Yayla");goYayla();return true;}
   return false;}
 static void yaylaAct(int n);
+static void standUp();
 static void lifeAct(int n){
+  if(n==150){standUp();return;}
   if(n==107){pf=6;pl={-3.0f,-120,13.0f};yaw=0;pitch=.0f;vx=vz=0;snd(1,.5f,0);uiFade("Hayalhanem'in önü");return;}
   if(n==108){pf=3;pl={-4.4f,-60,1.5f};yaw=3.0f;pitch=0;vx=vz=0;uiFade("1. Kat");return;}
   if(n==109){static const char*q[3]={"Risale'den bir bölüm okundu. Biri sordu: \"Bu kadar işin arasında insan niyetini nasıl taze tutar?\"","Okunan yer üzerine bir soru geldi: \"Hizmet büyüdükçe kardeşlik zayıflar mı, nasıl koruruz?\"","Okuma bitince biri sordu: \"Yoruldum diyen kardeşimize ne demeliyiz?\""};sys(ct==1?"Müzakere":"Mektup okuma",q[(day/2)%3]);uiChoice(50,"Önce gençler konuşsun, dinleyelim");uiChoice(51,"Vakıflardan biri bir hatırasını anlatsın");uiChoice(52,"Ben kısaca toparlayayım");uiEnd();return;}
@@ -102,11 +126,10 @@ static void yaylaAct(int n){if(n==102){task|=1;uiToast("Ateş yandı, bismillah"
   if(n==105){uiFade("Dönüş yolu");goHome();}}
 static int lifeNear(){auto nr=[&](float x,float z,float r){float a=pl.x-x,b=pl.z-z;return a*a+b*b<r*r;};
   if(pf==7){if(seatT>0)return -1;if(!(task&1)&&nr(1.2f,1.7f,1.8f))return 102;if((task&1)&&!(task&2)&&nr(3.3f,2.6f,1.9f))return 103;if((task&3)==3&&!(task&4)&&nr(0,-.6f,2.6f))return 104;if(nr(5.6f,7.4f,3.4f))return 105;return -1;}
-  if(pf==3&&nr(-4.4f,.75f,1.3f)&&jcos(yaw)>.1f)return 107;if(pf==6&&nr(-3.0f,13.9f,1.9f)&&jcos(yaw)<.2f)return 108;
-  if(ctOn&&!ctDone&&((ct==1&&pf==2&&nr(-.9f,3.6f,2.6f))||(ct==2&&pf==0&&pl.z>9&&nr(3.4f,11.0f,2.6f))))return 109;
+  if(ctOn&&!ctDone&&((ct==1&&pf==2&&nr(10.4f,7.5f,3.0f))||(ct==2&&pf==0&&pl.z>9&&nr(6.4f,13.2f,3.0f))))return 109;
   if(sohOn&&pf==2){if(trayN<=0&&nr(-6.4f,6.0f,1.5f))return 110;if(trayN>0)for(int i=sohA;i<sohB;i++)if(ppl[i].on&&!cupOn[i]&&nr(ppl[i].p.x,ppl[i].p.z,1.25f))return 111;}
   if(pf==0&&phase==100&&tod>=(day%7==0?1080:1200)&&!(sohOn&&!sohDone)&&!(ct&&!ctDone)&&nr(4.3f,2.0f,1.7f))return 106;return -1;}
-static const char*nearTxt(int n){static const char*t[]={"Ateşi yak","Çayı koy","Derse otur","Minibüse bin, dön","Günü bitir","Dışarı çık","Binaya gir","Halkaya otur","Çay tepsisini al","Çay ver"};return t[n-102];}
+static const char*nearTxt(int n){if(n==150)return "Kalk";static const char*t[]={"Ateşi yak","Çayı koy","Derse otur","Minibüse bin, dön","Günü bitir","Dışarı çık","Binaya gir","Halkaya otur","Çay tepsisini al","Çay ver"};return t[n-102];}
 static void updLife(float dt){
   if(phase!=-1&&phase!=200&&phase!=300&&!trip)tod+=dt*1.5f;else if(phase==210)tod+=dt*.8f;
   static int lm=-1;int m=(int)tod/5;if(m!=lm){lm=m;uiClock(day,m*5);}
@@ -115,10 +138,11 @@ static void updLife(float dt){
   static const int vt[]={780,960,1080,1170};static const char*vn_[]={"Öğle vakti: cemaate katıl","İkindi vakti: cemaate katıl","Akşam vakti: cemaate katıl","Yatsı vakti: cemaate katıl"};
   if(vkOn>=0&&(vkT-=dt)<=0){vkOn=-1;uiVakit("");}
   if(vk<4&&tod>=vt[vk]){if(!trip&&phase!=300){vkOn=vk;vkT=40;uiVakit(vn_[vk]);snd(0,.4f,0);}vk++;}
-  if(pf==6)for(int i=outA+2;i<outA+5;i++){Person&q=ppl[i];if(q.pose!=WALK){float z=5.2f-((i-outA)&1)*.8f;bool rt=q.p.x<0;V3 p[]={{rt?14.f-(i-outA)*.9f:-13.f-(i-outA)*.9f,-120,rt?z-2.6f:z}};if(rt)p[0].z=q.p.z=z-2.6f;else p[0].z=q.p.z=z-2.6f;go(q,p,1,STAND,0);}}
-  if(parkI>=0){parkT+=dt;if(parkT>75&&talking!=parkI){int i=parkI;fromPark();uiTag(ppl[i].name,"Ödevini bitirdi");uiMsg(G_ANA,ppl[i].name,"Abi ödevi bitirdim, otoparktan çıktım. Hakkını helal et, bir daha aksatmam.",0);snd(0,.7f,0);}}
+  if(pf==6)for(int i=outA+2;i<outA+5;i++){Person&q=ppl[i];if(q.pose!=WALK&&i!=talking){float z=5.2f-((i-outA)&1)*.8f;bool rt=q.p.x<0;V3 p[]={{rt?14.f-(i-outA)*.9f:-13.f-(i-outA)*.9f,-120,rt?z-2.6f:z}};if(rt)p[0].z=q.p.z=z-2.6f;else p[0].z=q.p.z=z-2.6f;go(q,p,1,STAND,0);}}
+  updVis(dt);if(phase>=100)updGroups(dt);if(pkLv>=0&&ppl[pkLv].pose!=WALK){pkBack(pkLv);pkLv=-1;}
+  if(parkI>=0&&ppl[parkI].pose==SIT){parkT+=dt;if(parkT>75&&talking!=parkI){int i=parkI;fromPark(true);uiTag(ppl[i].name,"Ödevini bitirdi");uiMsg(G_ANA,ppl[i].name,"Abi ödevi bitirdim, otoparktan çıktım. Hakkını helal et, bir daha aksatmam.",0);snd(0,.7f,0);}}
   if(phase==100){
-    if(evOn){evW+=dt;if(evW>75){int g=evOn==1?EV[evI].g:evOn==2?G_IKA:G_ANA;if(evOn==4)ctInv=1;uiReplyClear(g);uiMsg(g,ppl[0].name,"Abi cevap gelmeyince biz idare ettik.",0);bump(1,-.02f);evDone();}}
+    if(evOn){evW+=dt;if(evW>75){int g=evOn==1?EV[evI].g:evOn==2?G_IKA:G_ANA;if(evOn==4)ctInv=1;uiReplyClear(g);if(evOn!=6){uiMsg(g,ppl[0].name,"Abi cevap gelmeyince biz idare ettik.",0);bump(1,-.02f);}evDone();}}
     else if(tod<1230&&!(sohOn&&!sohDone&&pf==2)&&(evT-=dt)<=0)launch();
     if(day%7==6&&!sohOn&&!sohDone&&tod>=1200){sohOn=true;shT=0;crowd(true);snd(0,.8f,0);uiMsg(G_ANA,ppl[recep].name,"Salon doldu abi, sohbet başlıyor. Çay tepsisi asansörün yanında hazır.",0);uiObj("Sohbet başladı: 4. kata gel, istersen tepsiyi alıp çay dağıt");}
     if(sohOn&&!sohDone){if(pf==2&&(shT+=dt)>45){sohDone=true;float g=6000+lvl*1500;subs+=g;bump(0,.05f);bump(3,.04f);money(9);uiToast("Sohbet çok bereketli geçti");uiMsg(G_SM,ppl[smLead].name,"Canlı yayın çok izlendi abi, abone sayısı fırladı!",0);uiObj("Sohbet bitti. Masana dönüp günü bitirebilirsin");}else if(tod>1360){sohDone=true;bump(3,-.02f);uiObj("Sohbete yetişemedin. Masana dönüp günü bitirebilirsin");}}
@@ -129,7 +153,8 @@ static void updLife(float dt){
     if(tod>=1400&&talking==-1&&eleT<=0&&!(ctOn&&!ctDone))endDay();}
   if(phase>=0&&phase<100&&tod>1100)tod=1100;double o=subs;float pd=(2500+1200*lvl)*(.5f+(st[0]+st[1]+st[3])*.45f)*(st[1]<.3f?.5f:1);if(phase!=300&&phase!=-1)subs+=pd*dt/600;if((int)(o/10)!=(int)(subs/10))uiStat(0,subs);
   if(subs>=1e7f&&!won){won=true;uiFinish("10 milyon abone","Elhamdülillah. On milyon kişiye ulaştık. 2013'te Mersin'de küçük bir medreseyle başlayan bu yolda sıra kampüste: şimdikinin tam 15 katı. Kampüsün temeli için hazırlıklar sürüyor. Oyun burada bitiyor, hizmet bitmiyor.","Hizmete devam");uiSave();}}
-static bool lifeTalk(int i){Person&q=ppl[i];
+static void chat(int i);static bool visTalk(int i);
+static bool lifeTalk(int i){Person&q=ppl[i];if(visTalk(i))return true;if((i==leader&&phase==4)||(i==lonely&&!comforted&&day==1))return false;chat(i);return true;
   if(i==parkI){uiSay(q.name,"Abi son beş sayfa kaldı. Bitirmeden çıkmıyorum, söz.");uiChoice(30,"Kolay gelsin, bitirince yukarı bekliyorum");uiChoice(31,"Hadi bu seferlik çık, gerisini yukarıda yap");uiEnd();return true;}
   if(i<10||(i<16&&q.fl<2))return false;const char*t="Hoş geldin abi.";
   if(q.fl==2){static const char*s[]={"Abi sessiz mod: üç video aynı anda dışa aktarılıyor.","Gündemden bir konu buldum abi, gruba atıyorum.","Asosyal diyorlar ama burada muhabbet bitmez abi."};t=i>=audA?"(Fısıldayarak) Çok güzel anlatıyor abi, gel otur.":s[i%3];}
@@ -139,14 +164,26 @@ static bool lifeTalk(int i){Person&q=ppl[i];
   if(q.fl==6)t="Selamün aleyküm abi, üniversiteden geliyoruz, yukarıda çay var mı.";
   if(i>=mekA&&i<mekB)t="Gel abi, yer açalım. Mektup yeni başladı.";if(q.fl==7){static const char*s[]={"Abi hava ilaç gibi, iyi ki çıktık.","Mangalı ben hallederim abi, sen otur.","Çayın yanına peynir de getirdik abi.","Keşke her pazar gelsek abi."};t=s[i%4];}
   uiSay(q.name,t);uiChoice(32,"Allah razı olsun");uiEnd();return true;}
+#include "talk.h"
+#include "life2.h"
 static void populate(){
-  ppl[10].fl=2;ppl[10].p={5.77f,-40,3.25f};ppl[10].yaw=1.5708f;add(2,5.77f,1.5f,1.5708f,TYPE,.50f);add(2,5.77f,5.0f,1.5708f,TYPE,.50f);
-  add(3,3.0f,3.62f,0,STAND);add(3,5.98f,2.9f,1.5708f,STAND);add(3,-3.6f,2.2f,-1.5708f,SIT,.45f);ppl[13].shirt=ppl[14].shirt={.035f,.037f,.042f};ppl[13].cap=ppl[14].cap=1;ppl[13].vest=ppl[14].vest=0;
-  add(4,-5.82f,2.0f,1.5708f,SIT,.52f);add(4,3.5f,1.6f,0,STAND);
+  ppl[10].fl=2;ppl[10].p={23.37f,-40,3.25f};ppl[10].yaw=1.5708f;add(2,23.37f,1.5f,1.5708f,TYPE,.50f);add(2,23.37f,5.0f,1.5708f,TYPE,.50f);
+  add(3,3.0f,3.62f,0,STAND);add(3,5.75f,3.6f,1.9f,STAND);add(3,-3.6f,2.9f,-1.5708f,SIT,.45f);ppl[13].shirt=ppl[14].shirt={.035f,.037f,.042f};ppl[13].cap=ppl[14].cap=1;ppl[13].vest=ppl[14].vest=0;
+  add(4,-5.82f,2.0f,1.5708f,SIT,.52f);add(4,5.0f,3.2f,-.6f,STAND);
   add(5,2.6f,1.93f,3.14159f,SIT,.43f);add(5,4.1f,4.92f,0,SIT,.43f);add(5,-3.88f,2.6f,1.5708f,SIT,.45f);
   yayA=nP;for(int i=0;i<6;i++){static const float P[6][3]={{-1.5f,-.35f,.9f},{-1.55f,-1.4f,1.4f},{-.75f,-2.3f,2.7f},{.5f,-2.35f,-2.9f},{1.5f,-1.6f,-1.7f},{1.45f,-.5f,-1.0f}};add(7,P[i][0],P[i][1],P[i][2],FLOOR);}add(7,1.2f,4.86f,0,STAND);yayB=nP;
-  audA=nP;{int i=add(2,1.93f,3.6f,-1.5708f,TYPE,.50f);ppl[i].p.y=-39.70f;ppl[i].vest=0;ppl[i].cap=0;ppl[i].shirt={.03f,.032f,.038f};ppl[i].beard=.95f;}
-  sohA=nP;for(int r=0;r<6;r++)for(int i=0;i<6;i++){if((r*6+i)%9==5||(r<2&&(i==1||i==4)&&r==0))continue;add(2,-.75f-r*.92f+.16f*hash2(i,r+70),1.0f+i*1.12f+(r&1)*.34f+.2f*hash2(r,i+80),1.5708f+(hash2(i,r)-.5f)*.35f,FLOOR);}sohB=audB=nP;
-  mekA=nP;for(int i=0;i<4;i++)add(0,1.7f+i*1.15f,13.35f,0,SIT,.43f);for(int r=0;r<3;r++)for(int i=0;i<4;i++)if(r*4+i!=9)add(0,1.6f+i*1.05f+(r&1)*.4f,11.5f-r*.85f,3.14159f+(hash2(i,r+90)-.5f)*.5f,FLOOR);mekB=nP;circle2(false);
-  outA=nP;add(6,-4.6f,4.6f,1.4f,STAND);add(6,-3.7f,4.8f,-1.4f,STAND);for(int i=0;i<3;i++)add(6,-12.f-i*.9f,5.2f-(i&1)*.8f,1.57f,STAND);for(int i=outA;i<nP;i++){ppl[i].vest=(i-outA)%2?0:2;ppl[i].cap|=1;}
-crowd(false);}
+  ilA=nP;add(0,16.4f,11.72f,0,TYPE,.50f);add(0,18.15f,11.72f,0,TYPE,.50f);add(0,16.4f,13.88f,3.14159f,TYPE,.50f);add(0,19.9f,13.88f,3.14159f,TYPE,.50f);
+  kaA=nP;add(1,12.24f,2.6f,1.5708f,SIT,.45f);add(1,13.56f,2.6f,-1.5708f,SIT,.45f);add(1,12.9f,1.94f,3.14159f,SIT,.45f);
+  add(1,9.0f,1.62f,3.14159f,SIT,.43f);add(1,10.1f,4.38f,0,SIT,.43f);add(1,16.0f,1.62f,3.14159f,SIT,.43f);add(1,17.2f,4.38f,0,SIT,.43f);add(1,16.6f,4.38f,0,SIT,.43f);add(1,20.26f,6.6f,-1.5708f,SIT,.45f);
+  clA=nP;add(1,6.2f,12.4f,-1.5708f,SIT,.50f);for(int r=0;r<4;r++)for(int i=0;i<4;i++)if((r*4+i)%5!=3)add(1,2.9f-r*1.45f,10.3f+i*1.4f,1.5708f,SIT,.45f);
+  for(int k=0;k<7;k++){static const float D[7][3]={{9.1f,1.9f,3.14159f},{10.0f,1.9f,3.14159f},{10.0f,3.5f,0},{16.7f,3.5f,0},{17.6f,3.5f,0},{11.8f,5.4f,3.14159f},{11.8f,7.0f,0}};add(3,D[k][0],D[k][1],D[k][2],SIT,.45f);}
+  add(0,9.1f,1.95f,3.14159f,SIT,.50f);add(0,10.1f,1.95f,3.14159f,SIT,.50f);add(0,10.1f,3.85f,0,SIT,.50f);add(0,15.78f,2.8f,-1.5708f,TYPE,.50f);
+  add(4,8.18f,4.2f,1.5708f,SIT,.52f);add(4,17.5f,2.6f,.4f,STAND);add(5,11.5f,7.3f,0,STAND);add(5,11.5f,4.0f,3.14159f,STAND);add(5,16.4f,2.33f,3.14159f,SIT,.43f);
+  audA=nP;{int i=add(2,15.13f,7.5f,-1.5708f,TYPE,.50f);ppl[i].p.y=-39.70f;ppl[i].vest=0;ppl[i].cap=0;ppl[i].shirt={.03f,.032f,.038f};ppl[i].beard=.95f;}
+  sohA=nP;for(int r=0;r<6;r++)for(int i=0;i<10;i++){float x=11.2f-r*1.05f+.16f*hash2(i,r+70),z=1.9f+i*1.18f+(r&1)*.36f+.2f*hash2(r,i+80);if((r*10+i)%8==5||(Abs(x-11)<.6f&&z<2.4f)||(Abs(x-4)<.6f&&z>12.4f)||(r==0&&(i==3||i==6)))continue;add(2,x,z,1.5708f+(hash2(i,r)-.5f)*.35f-(z-7.5f)*.05f,FLOOR);}sohB=audB=nP;
+  mekA=nP;for(int i=0;i<4;i++)add(0,3.9f+i*1.7f,16.35f,0,SIT,.43f);for(int r=0;r<3;r++)for(int i=0;i<5;i++)if(r*5+i!=11)add(0,3.9f+i*1.15f+(r&1)*.4f,14.3f-r*.9f,3.14159f+(hash2(i,r+90)-.5f)*.5f,FLOOR);mekB=nP;circle2(false);
+  outA=nP;add(6,-4.6f,4.6f,1.4f,STAND);add(6,-3.7f,4.8f,-1.4f,STAND);for(int i=0;i<3;i++)add(6,-12.f-i*.9f,5.2f-(i&1)*.8f,1.57f,STAND);add(6,5.4f,41.0f,-.6f,STAND);add(6,6.3f,40.4f,-1.6f,STAND);for(int i=outA;i<nP;i++){ppl[i].vest=(i-outA)%2?0:2;ppl[i].cap|=1;}
+  nmA=nP;add(2,2.6f,12.7f,3.14159f,NAMAZ);for(int r=0;r<2;r++)for(int i=0;i<8;i++)add(2,-.1f+i*.76f,11.35f-r*1.25f,3.14159f,NAMAZ);nmB=nP;for(int i=nmA;i<nmB;i++)ppl[i].on=false;crowd(false);
+  int tl[6]={6,8,ilA,13,kaA,10};for(int i=0;i<6;i++){TL_[i]=tl[i];uiTeam(i,TN[i],ppl[tl[i]].name);}int gm[6][5]={{0,6,8,ilA,13},{6,0,1,7,-1},{8,9,10,11,12},{ilA,ilA+1,ilA+2,ilA+3,-1},{13,14,15,16,17},{kaA,kaA+1,kaA+2,18,19}};for(int g=0;g<6;g++){for(int i=0;i<5;i++){GM[g][i]=gm[g][i];uiAsk(g,0,i,ASKQ[g][i]);uiAsk(g,1,i,gm[g][i]<0?"":ppl[gm[g][i]].name);}}for(int i=0;i<4;i++){uiAsk(-1,2,i,CRT[i]);uiAsk(-1,3,i,PT[i]);}}
+static void critReset(){crit=0;silent=-1;nPe=0;}
+static void emoAns(int g,int c){uiMsg(g,"Ofis 1",EMO[emo[c]],1);later(2.2f,g,sndr(0),EMA[pick(14,5)],0);}

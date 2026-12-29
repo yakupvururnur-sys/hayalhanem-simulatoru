@@ -1,0 +1,7 @@
+// Çizim yardımcıları: kapı ağzı maskesi ve selfie çekimi
+static void doorMask(const Cam&c){CamM m=camOf(c);bool fr=c.e.z<25;float x0=fr?-3.82f:2.0f,x1=fr?-2.18f:4.4f,y0=-120+(fr?0:SLP),y1=y0+(fr?2.3f:2.4f),z=fr?14.79f:38.06f;float X[6]={x0,x1,x1,x0,x1,x0},Y[6]={y0,y0,y1,y0,y1,y1};static float b[36];for(int i=0;i<6;i++){b[i*6]=X[i];b[i*6+1]=Y[i];b[i*6+2]=z;b[i*6+3]=b[i*6+4]=b[i*6+5]=0;}glDis(CULL);glEn(DEPTH);glColMask(0);glMask(1);glUse(pB);glM4(pBv,m.vp.m);glBindVao(vaoB);glBind(AB,vbB);glData(AB,b,144,DYN);glDraw(TRI,0,6);glColMask(1);glEn(CULL);}
+static void takeShot(){int k=shotI;shotI=-1;int w=k&255,c[2]={(k>>8&255)-1,(k>>16&255)-1};static Person sv_[3];Person&q=ppl[w];sv_[0]=q;for(int i=0;i<2;i++)if(c[i]>=0)sv_[i+1]=ppl[c[i]];
+  float y=q.pose==STAND?q.yaw:q.yaw+3.14159f;V3 f={jsin(y),0,-jcos(y)},r={jcos(y),0,jsin(y)};if(q.pose!=STAND)q.p=q.p+f*.55f;q.p.y=FYof(q.fl);if(q.fl==6)q.p.y+=outH(q.p.z);q.yaw=y;q.pose=SELFIE;q.look=0;q.on=true;pose(q);
+  for(int i=0;i<2;i++)if(c[i]>=0){Person&a=ppl[c[i]];a.fl=q.fl;a.on=true;a.p=q.p+r*(i?-.50f:.52f)-f*(.30f+.12f*i);a.yaw=y+(i?.12f:-.12f);a.pose=STAND;a.look=0;pose(a);}
+  float hh=q.h;Cam cm={q.p+f*.86f+r*.16f+V3{0,1.66f*hh,0},y+3.14159f-.06f,-.07f,.92f,4/3.f};shadowPass(q.fl,cm.e,1);glTex(5,T2,glAtlas());glFbo(glShotFbo());glView(0,0,800,600);glColMask(1);glMask(1);glClr(0x4100);world(cm,q.fl,0,1,4);shotDone();
+  for(int i=1;i>=0;i--)if(c[i]>=0){ppl[c[i]]=sv_[i+1];pose(ppl[c[i]]);}ppl[w]=sv_[0];pose(ppl[w]);}
