@@ -114,6 +114,10 @@ static void goYayla(){pf=7;pl={2.5f,-140,6.0f};yaw=-.25f;pitch=0;tod=630;phase=2
 static void goHome(){int n=(task&1)+(task>>1&1)+(task>>2&1);pf=3;pl={-4.4f,-60,1.7f};yaw=3.0f;pitch=0;tod=1050;vk=2;phase=100;evT=14;bump(1,.05f+.06f*n);bump(0,.02f+.03f*n);trip=false;
   float r=rf();const char*s=nob==0?"Hoş geldiniz abi. Her şey yolunda, üç misafir ağırladık.":nob==1?(r<.6f?"Hoş geldiniz abi. Ufak bir su kaçağı vardı, hallettim.":"Abi biri kapıda beklemiş, görmemişim. Hakkınızı helal edin."):"Abi ben biraz uyuyakalmışım... Kapıyı çalanlar olmuş.";
   if(nob==0){bump(3,.02f);bump(1,-.02f);}else if(nob==1&&r>=.6f)bump(3,-.02f);else if(nob==2)bump(3,-.04f);static const int ni[]={0,13,15};uiMsg(G_ANA,ppl[ni[nob]].name,s,0);snd(0,.7f,0);uiObj("Döndünüz: nöbetçinin malumatını oku");}
+
+#ifdef V2
+static void evYol();
+#endif
 static bool lifeChoose(int c){if(talking!=-2)return false;
   if(c==29){sysEnd();return true;}
   if(c>=50&&c<=52){static const char*t[3]={"Davetli gençlerden biri çekinerek söz aldı, öyle güzel bağladı ki herkes sustu.","Esnaf abilerden biri dükkânında yaşadığı bir hatırayı anlattı, konu herkesin içine oturdu.","Lütfü araya girip hiç alakası olmayan bir şey anlattı. Herkes gülmemek için birbirine baktı."};if(c==51)bump(0,.02f);if(c==50)bump(1,.02f);if(c==52)bump(3,.01f);sys(ct==1?"Müzakere":"Mektup okuma",t[ctInv]);uiChoice(53,ctInv==2?"Gülümseyip konuyu toparla, dua ile bitir":"Allah razı olsun, dua ile bitirelim");uiEnd();return true;}
@@ -121,7 +125,13 @@ static bool lifeChoose(int c){if(talking!=-2)return false;
   if(c==41){sysEnd();phase=100;evT=6;bump(1,-.02f);uiObj("Bugün binadasın: malumatları takip et");return true;}
   if(c==40){sys("Nöbetçi","Biri binada kalmalı. Kimi bırakalım?");static char a[3][80];static const char*d[]={": iki gündür nöbette ama işini aksatmaz",": elinden iş gelir, bazen dalgın",": ben kalırım diye ısrar ediyor, dün hiç uyumamış"};static const int ni[]={0,13,15};for(int i=0;i<3;i++){int n=0;for(const char*q=ppl[ni[i]].name;*q;)a[i][n++]=*q++;for(const char*q=d[i];*q&&n<78;)a[i][n++]=*q++;a[i][n]=0;uiChoice(42+i,a[i]);}uiEnd();return true;}
   if(c>=42&&c<=44){nob=c-42;uiFade("Yola çıkıldı");snd(3,.5f,0);sys("Yolda","Minibüs tırmanıyor, camlar buğulandı. Önden biri sordu: \"Abi yolda ne yapalım?\"");uiChoice(45,"Bir ders açın, dinleyelim");uiChoice(46,"Muhabbet edelim, herkes bir hatıra anlatsın");uiChoice(47,"Yorgunlar uyusun, sessiz gidelim");uiEnd();return true;}
-  if(c>=45&&c<=47){if(c==45){bump(1,.02f);bump(3,.01f);}if(c==46)bump(0,.04f);if(c==47)bump(1,.04f);sysEnd();uiFade("Yayla");goYayla();return true;}
+  if(c>=45&&c<=47){if(c==45){bump(1,.02f);bump(3,.01f);}if(c==46)bump(0,.04f);if(c==47)bump(1,.04f);sysEnd();
+#ifdef V2
+    evYol();
+#else
+    uiFade("Yayla");goYayla();
+#endif
+    return true;}
   return false;}
 static void yaylaAct(int n);
 static void standUp();
@@ -145,7 +155,9 @@ static int lifeNear(){auto nr=[&](float x,float z,float r){float a=pl.x-x,b=pl.z
 static const char*nearTxt(int n){if(n==150)return "Kalk";static const char*t[]={"Ateşi yak","Çayı koy","Derse otur","Minibüse bin, dön","Günü bitir","Dışarı çık","Binaya gir","Halkaya otur","Çay tepsisini al","Çay ver"};return t[n-102];}
 
 #ifdef V2
-static bool playBusy();
+static bool playBusy();static bool evOnQ();
+#else
+static bool evOnQ(){return false;}
 #endif
 static void updLife(float dt){
   if(phase!=-1&&phase!=200&&phase!=300&&!trip)tod+=dt*1.5f;else if(phase==210)tod+=dt*.8f;
@@ -154,7 +166,7 @@ static void updLife(float dt){
   if(seatT>0){float o=seatT;seatT-=dt;auto at_=[&](float t){return o>t&&seatT<=t;};if(at_(12))uiToast("Sessizce dinliyorlar. Dereden su sesi geliyor.");if(at_(7))uiToast("Biri takıldığı yeri sordu, beraber konuştunuz.");if(at_(1)){bump(0,.03f);uiToast("Ders bitti, dualar edildi");uiObj("Biraz dolaş, hazır olunca minibüse bin");}}
   static const int vt[]={780,960,1080,1170};static const char*vn_[]={"Öğle vakti: cemaate katıl","İkindi vakti: cemaate katıl","Akşam vakti: cemaate katıl","Yatsı vakti: cemaate katıl"};
   if(vkOn>=0&&(vkT-=dt)<=0){vkOn=-1;uiVakit("");}
-  if(vk<4&&tod>=vt[vk]){if(!trip&&phase!=300){vkOn=vk;vkT=40;uiVakit(vn_[vk]);snd(0,.4f,0);}vk++;}
+  if(vk<4&&tod>=vt[vk]){if(!trip&&phase!=300&&!evOnQ()){vkOn=vk;vkT=40;uiVakit(vn_[vk]);snd(0,.4f,0);}vk++;}
   if(pf==6)for(int i=outA+2;i<outA+5;i++){Person&q=ppl[i];if(q.pose!=WALK&&i!=talking){float z=5.2f-((i-outA)&1)*.8f;bool rt=q.p.x<0;V3 p[]={{rt?14.f-(i-outA)*.9f:-13.f-(i-outA)*.9f,-120,rt?z-2.6f:z}};if(rt)p[0].z=q.p.z=z-2.6f;else p[0].z=q.p.z=z-2.6f;go(q,p,1,STAND,0);}}
   updVis(dt);if(phase!=300){updGroups(dt);updChat(dt);}if(pkLv>=0&&ppl[pkLv].pose!=WALK){pkBack(pkLv);pkLv=-1;}
   if(parkI>=0&&ppl[parkI].pose==SIT){parkT+=dt;if(parkT>75&&talking!=parkI){int i=parkI;fromPark(true);uiTag(ppl[i].name,"Ödevini bitirdi");uiMsg(G_ANA,ppl[i].name,"Abi ödevi bitirdim, otoparktan çıktım. Hakkını helal et, bir daha aksatmam.",0);snd(0,.7f,0);}}

@@ -10,11 +10,12 @@ bpy.ops.wm.open_mainfile(filepath=W+'/prep.blend')
 BIG={'kitap','parke','plaster','concrete','leather','wood','carpet'}
 def enc(l):return np.sqrt(np.clip(l/16,0,1))   # ışık: karekök, azami 16
 def ld(p):return np.load(p).astype('f4')
+EK=bool(os.environ.get('EK'));PRE='e' if EK else ''
 T={};VB=[];IB=[];BT=[];nv=0;ni=0
 def tex(n,m):
     key=(m['d'],m['n'],m['r']);
     if key in T:return T[key]
-    i=len(T);S=2048 if n in BIG else 1024 if any(k in n for k in('leaves','cabinet','fabric','knit','walnut','calathea','scr_','bark')) else 512;f=[0,0]
+    i=PRE+str(len(T));S=(1024 if n in BIG else 512) if EK else 2048 if n in BIG else 1024 if any(k in n for k in('leaves','cabinet','fabric','knit','walnut','calathea','scr_','bark')) else 512;f=[0,0]
     if m['d']:
         im=Image.open(m['d']);al=m['alpha'] and im.mode in('RGBA','LA','P')
         if al:
@@ -49,7 +50,7 @@ def smooth(P,N,d,l,u):
     key=np.concatenate([np.round(P*2000),np.round(N*3)],1).astype('i4');_,inv,cnt=np.unique(key,axis=0,return_inverse=True,return_counts=True);inv=inv.ravel()
     av=lambda a:np.stack([np.bincount(inv,np.minimum(a[:,i],16.))/cnt for i in range(3)],1)[inv]
     return np.clip(av(u).mean(1)/8.,0,1),enc(av(d)),enc(av(l))
-for k in(0,1,2,3,*ES['dyn']):
+for k in((*ES['dyn'],) if EK else (0,1,2,3,*ES['dyn'])):
     dy=isinstance(k,str);o=bpy.data.objects[('D_' if dy else 'J')+str(k)];me=o.data;me.calc_loop_triangles();me.uv_layers.active=me.uv_layers['UV'];me.calc_tangents(uvmap='UV') if all(len(p.vertices)<5 for p in me.polygons) else None;L=len(me.loops)
     g=lambda c,a,n,t='f':(lambda x:(c.foreach_get(a,x),x.reshape(-1,n))[1])(np.empty(L*n,t))
     co=np.empty(len(me.vertices)*3,'f');me.vertices.foreach_get('co',co);co=co.reshape(-1,3);vi=g(me.loops,'vertex_index',1,'i')[:,0];P=co[vi];Q=lambda a:np.stack([a[:,0],a[:,2],-a[:,1]],1);P=Q(P);N=Q(g(me.corner_normals,'vector',3))
@@ -82,7 +83,7 @@ for k in(0,1,2,3,*ES['dyn']):
          M=MT[n];u,inv=np.unique(V[t.ravel()],return_inverse=True);VB.append(u);IB.append((inv+nv).astype('<u4'));ti,f=tex(n,M) if m<1000 else (999,[1,1]);kd=1 if n=='scr_tv' else 0
          (MB[k] if dy else BT).append(dict(n=n,o=ni,c=len(inv),t=ti,f=f,col=M['col'],ro=M['rough']*(1 if not M['r'] else 1),rm=M['rmul'] if M['r'] else M['rough'],me=M['metal'],e=.55 if (n=='scr_campus' and k==3) else M['emit'],g=M['glass'],a=M['alpha'],ns=M['nstr'],tv=kd,z=z_,k=-1 if dy else k,s=1 if M['tile']!=1 or n in('plaster','concrete') else 0));nv+=len(u);ni+=len(inv)
 v=np.concatenate(VB);i=np.concatenate(IB);BT.sort(key=lambda b:(b['z'],b['g'],b['k'],b['a'],b['t']))
-hd=json.dumps(dict(nv=nv,ni=ni,st=v.dtype.itemsize,b=BT,M=[dict(n=n,b=sorted(MB[n],key=lambda b:b['t'])) for n in ES['dyn']],S=[[ES['dyn'].index(s[0]),*s[1:]] for s in ES['spawn']])).encode();hd+=b' '*(-len(hd)%4);open(OUT+'/oda.bin','wb').write(struct.pack('<I',len(hd))+hd+v.tobytes()+i.tobytes())
+hd=json.dumps(dict(nv=nv,ni=ni,st=v.dtype.itemsize,b=BT,M=[dict(n=n,b=sorted(MB[n],key=lambda b:b['t'])) for n in ES['dyn']],S=[[ES['dyn'].index(s[0]),*s[1:]] for s in ES['spawn']])).encode();hd+=b' '*(-len(hd)%4);open(OUT+('/ek.bin' if EK else '/oda.bin'),'wb').write(struct.pack('<I',len(hd))+hd+v.tobytes()+i.tobytes())
 from denoise import cover
 def pic(a,n,q):Image.fromarray(np.round(np.clip(a[::-1],0,1)*255).astype('u1')).save(f'{OUT}/{n}.webp',lossless=True,method=4)
 def med(a):return np.asarray(Image.fromarray((np.clip(a,0,1)*255).astype('u1')).filter(ImageFilter.MedianFilter(3)),'f4')/255
@@ -93,7 +94,7 @@ def fill(a,k,r=10):
         for y,x in((0,1),(0,-1),(1,0),(-1,0)):s+=np.roll(f*m[...,None],(y,x),(0,1));c+=np.roll(m,(y,x),(0,1))
         g=(~m)&(c>0);f[g]=s[g]/c[g][:,None];m=m|g
     return f
-for k in(1,2,3):
+for k in(() if EK else (1,2,3)):
     f=lambda p:f'{W}/{p}{k}'+('_dn' if os.path.exists(f'{W}/{p}{k}_dn.npy') else '')+'.npy'
     pic(enc(fill(ld(f('sky'))+ld(f('bounce')),k)),f'gun{k}',95);pic(enc(fill(ld(f('lamp')),k)),f'lamba{k}',95);pic(med(fill(ld(f('sun')).mean(2,keepdims=True)/8.,k)[...,0]),f'gunes{k}',92)
 print('köşe',nv,'üçgen',ni//3,'parti',len(BT),'doku',len(T));os.system(f'du -sh {OUT}')

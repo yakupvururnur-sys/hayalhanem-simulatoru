@@ -8,6 +8,7 @@ const float K=.365;
 void main(){vec4 t=uFg.x>0?texture(uAl,U):vec4(1);if((uFg.w&1)>0&&t.a<.42)discard;vec3 al=pow(t.rgb,vec3(2.2))*uMc.rgb*C;vec3 n=normalize(N),ng;if(!gl_FrontFacing)n=-n;ng=n;float ro=uMt.x,me=uMt.z;
  if(uFg.y>0){vec3 m=texture(uNm,U).rgb;vec2 q=(m.xy*255.-128.)/127.*uMc.a;vec3 tt=T.xyz-n*dot(T.xyz,n);float l=dot(tt,tt);if(l>.01){tt/=sqrt(l);vec3 b=cross(n,tt)*(T.w<0.?-1.:1.);n=normalize(tt*q.x+b*q.y+n*sqrt(max(1.-dot(q,q),.05)));}ro=(m.b<.5?m.b/.47:(m.b-.53)/.47)*uMt.y;if(m.b>.51)me=1.;}
  ro=clamp(ro,.05,1.);{vec3 a=dFdx(n),b=dFdy(n);ro=sqrt(sqrt(clamp(ro*ro*ro*ro+min((dot(a,a)+dot(b,b))*.5,.18),0.,1.)));}
+ if(uWx>.5&&uOut>.5&&kf(P)<.5&&n.y>.5&&(uFg.w&1)==0){float w=smoothstep(.5,.9,n.y);if(uWx<1.5){al*=1.-.35*w;ro=mix(ro,.18,w*.8);}else al=mix(al,vec3(.80,.83,.88),w*.85);}
  vec3 d,a;float s;if(uFg.z>0){d=texture(uDM,L).rgb;a=texture(uLp,L).rgb;s=texture(uSu,L).r;}else{d=D.rgb;a=A;s=D.a;}
  vec3 irr=K*16.*(d*d*uDay*2.1+a*a*mix(.02,1.,uLamp)*1.5)+vec3(.004,.005,.008);
  if(uOut>.5&&kf(P)>.5)irr+=K*16.*a*a*2.6+vec3(.075,.060,.045);bool dy=uFg.z<0;if(dy)irr=probe(P,n);

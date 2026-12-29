@@ -40,6 +40,11 @@ def dal():
         q=L[int(n.integers(0,7))];s=.38+.22*n.random();r=.86*np.sqrt(n.random());t=n.random()*6.283;q=q.resize((int(q.width*s),int(q.height*s)),3);k=.65+.45*n.random();g=np.asarray(q,'f4').copy();g[...,:3]*=k*np.array([.85,1.,.8]);q=Image.fromarray(np.clip(g,0,255).astype('u1'),'RGBA').rotate(np.degrees(t)+90+n.normal()*25,expand=True,resample=3);o.alpha_composite(q,(int(max(0,min(1023-q.width,512+r*430*np.cos(t)-q.width/2))),int(max(0,min(1023-q.height,512-r*430*np.sin(t)-q.height/2)))))
     o.resize((512,512),3).save(P+'/t/dal.png')
 dal()
+def zemin():
+    n=1024;q=np.random.default_rng(12);f=q.normal(size=(n,n));k=np.fft.fftfreq(n)*n;K=np.hypot(*np.meshgrid(k,k));F=np.fft.fft2(f);g=lambda c,w:(lambda z:z/z.std())(np.real(np.fft.ifft2(F*np.exp(-((K-c)/w)**2))))
+    a=g(170,90);b=g(0,8);l=np.clip(.62+.20*a+.10*b,.1,1.3)[...,None];Image.fromarray((np.clip(l*np.array([.07,.20,.035]),0,1)**(1/2.2)*255).astype('u1')).save(P+'/t/cim.png')
+    a=g(60,40)*np.ones((n,n));s=np.clip(.80+.13*a+.08*b,.2,1.2)[...,None];Image.fromarray((np.clip(s*np.array([.72,.70,.68]),0,1)**(1/2.2)*255).astype('u1')).save(P+'/t/kurk.png');s=np.clip(.75+.2*g(26,14),.2,1.1)[...,None];Image.fromarray((np.clip(s*np.array([.80,.78,.72]),0,1)**(1/2.2)*255).astype('u1')).save(P+'/t/yun.png')
+zemin()
 def arac():
     im=Image.new('RGB',(1024,1024),'#07090c');d=ImageDraw.Draw(im)
     for cx,t,v in((250,'km/s','0'),(774,'x1000','1')):
