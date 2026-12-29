@@ -19,7 +19,7 @@ static void napkin(int f,float x,float y,float z){sb(f,x,y+.05f,z,.11f,.10f,.045
 static void details(){
   static const float Lz[4]={2.2f,7.2f,2.2f,2.2f};(void)Lz;
   // tavan: yangın hattı, dedektör, havalandırma
-  ceilBits(0,-5.5f,19,6.6f);ceilBits(0,-6,19,3.1f);ceilBits(0,4,19,11.2f);ceilBits(1,-6,19,5.0f);ceilBits(1,-2,6,12.2f);ceilBits(2,-6,14,5.0f);ceilBits(2,-6,14,12.0f);ceilBits(2,17.5f,23,5.4f);ceilBits(3,-6,19,5.2f);ceilBits(4,-6,19,7.9f);for(int r=0;r<4;r++)ceilBits(4,-5+r*7.f,-3+r*7.f,3.0f);
+  ceilBits(0,-5.5f,19,6.6f);ceilBits(0,V2W?8.3f:-6.f,19,3.1f);ceilBits(0,4,19,11.2f);ceilBits(1,-6,19,5.0f);ceilBits(1,-2,6,12.2f);ceilBits(2,-6,14,5.0f);ceilBits(2,-6,14,12.0f);ceilBits(2,17.5f,23,5.4f);ceilBits(3,-6,19,5.2f);ceilBits(4,-6,19,7.9f);for(int r=0;r<4;r++)ceilBits(4,-5+r*7.f,-3+r*7.f,3.0f);
   duct(1,-6.8f,20.8f,2.66f,8.55f,.30f);duct(2,-6.8f,15.6f,2.62f,14.4f,.36f);duct(2,-6.8f,13.0f,2.66f,.7f,.24f);duct(0,2.6f,20.6f,2.66f,9.05f,.26f);duct(3,7.6f,20.8f,2.66f,8.7f,.30f);
   // prizler
   for(int i=0;i<9;i++){float x=-5.7f+i*3.1f;outlet(0,x,6.158f,0);outlet(4,x+.5f,6.158f,0);outlet(1,x,.012f,0);outlet(2,x,.012f,0);if(x>7.5f)outlet(3,x,.012f,0);}

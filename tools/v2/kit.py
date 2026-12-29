@@ -168,7 +168,7 @@ def asset(k,parts=None,x=0,y=0,z=0,yaw=0,sc=1,tint=(1,1,1),lm=0,dec=1.,center=Tr
                             if r:return r
                 P=lambda i:bpy.path.abspath(i.filepath) if i else None
                 a=b.inputs['Alpha'];al=1 if (a.is_linked) else 0
-                MATS[mt.name]=dict(d=P(find(b.inputs['Base Color'])),n=P(find(b.inputs['Normal'])),r=P(find(b.inputs['Roughness'])),arm=1,col=(1,1,1),rough=b.inputs['Roughness'].default_value,metal=0,tile=1,nstr=1,emit=0,glass=1 if 'glass' in mt.name else 0,alpha=al,atlas=None,rmul=1)
+                MATS[mt.name]=dict(d=P(find(b.inputs['Base Color'])),n=P(find(b.inputs['Normal'])),r=P(find(b.inputs['Roughness'])),arm=1,mt=int(b.inputs['Metallic'].is_linked),col=(1,1,1),rough=b.inputs['Roughness'].default_value,metal=0,tile=1,nstr=1,emit=0,glass=1 if 'glass' in mt.name else 0,alpha=al,atlas=None,rmul=1)
                 bc=b.inputs['Base Color']
                 if bc.is_linked:
                     s=bc.links[0].from_socket;vc=t.nodes.new('ShaderNodeVertexColor');vc.layer_name='Col';mx=t.nodes.new('ShaderNodeMix');mx.data_type='RGBA';mx.blend_type='MULTIPLY';mx.inputs[0].default_value=1;t.links.new(s,mx.inputs[6]);t.links.new(vc.outputs[0],mx.inputs[7]);t.links.new(mx.outputs[2],bc)

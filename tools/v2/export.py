@@ -26,7 +26,7 @@ def tex(n,m):
         if m['n']:q=Image.open(m['n']).convert('RGB');q.thumbnail((S,S),3);sz=q.size;nn=np.asarray(q,'f4')
         if m['r']:
             q=Image.open(m['r']).convert('RGB');q=q.resize(sz,3) if sz else q;sz=q.size;rr=np.asarray(q,'f4')/255
-        r=(rr[...,1] if m.get('arm') else rr[...,0]) if rr is not None else np.full(sz[::-1],1.,'f4');me=rr[...,2] if (rr is not None and m.get('arm')) else 0*r
+        r=(rr[...,1] if m.get('arm') else rr[...,0]) if rr is not None else np.full(sz[::-1],1.,'f4');me=rr[...,2] if (rr is not None and m.get('mt') and '_arm' in os.path.basename(m['r'])) else 0*r
         b=np.where(me>.5,.53+.47*r,.47*r)*255
         o=np.dstack([nn[...,0],nn[...,1],b]) if nn is not None else np.dstack([0*r+128,0*r+128,b]);Image.fromarray(np.clip(o,0,255).astype('u1')).save(f'{OUT}/t/{i}n.webp',quality=92,method=4);f[1]=1
     T[key]=(i,f);return T[key]
@@ -36,7 +36,10 @@ def lift(P,tl,a):
     _,iv=np.unique(np.round(P*4000).astype('i4'),axis=0,return_inverse=True);iv=iv.ravel();n=iv.max()+1;c=np.bincount(iv,minlength=n);v=np.stack([np.bincount(iv,a[:,i],n)/c for i in range(3)],1);t=iv[tl];e=np.concatenate([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]);dg=np.maximum(np.bincount(e.ravel(),minlength=n),1);v0=v
     for _ in range(5):
         m=np.stack([(np.bincount(e[:,0],v[e[:,1],i],n)+np.bincount(e[:,1],v[e[:,0],i],n))/dg for i in range(3)],1);v=np.maximum(v,.82*m)
-    return np.maximum(a,v[iv])
+    v=np.maximum(v,v0)
+    for _ in range(8):
+        m=np.stack([(np.bincount(e[:,0],v[e[:,1],i],n)+np.bincount(e[:,1],v[e[:,0],i],n))/dg for i in range(3)],1);v=.5*v+.5*m
+    return .25*np.minimum(a,v[iv]*1.6)+.75*v[iv]
 def smooth(P,N,d,l,u):
     # aynı köşe ve yöndeki ışığı ortala: hem gürültü hem köşe sayısı azalır
     key=np.concatenate([np.round(P*2000),np.round(N*3)],1).astype('i4');_,inv,cnt=np.unique(key,axis=0,return_inverse=True,return_counts=True);inv=inv.ravel()
@@ -59,6 +62,11 @@ for k in(0,1,2):
     V=np.zeros(L,dtype=[('p','<f4',3),('n','i1',4),('t','i1',4),('uv','<f4',2),('l','<u2',2),('c','u1',4),('d','u1',4),('a','u1',4)])
     V['p']=np.round(P,4);V['n'][:,:3]=np.round(N*127);V['t'][:,:3]=np.round(np.nan_to_num(ta)*127);V['t'][:,3]=np.where(bs<0,-127,127);V['uv']=np.round(uv*4096)/4096
     if k:V['l']=np.round(np.clip(lu,0,1)*65535);V['n'][:,3]=k*40
+    # beton levhaların derze bakan yan yüzleri koyu kalsın
+    ci=[i for i,mm in enumerate(me.materials) if mm.name=='concrete']
+    if ci:
+        tr=P[tl];gn=np.cross(tr[:,1]-tr[:,0],tr[:,2]-tr[:,0]);gn/=np.maximum(np.linalg.norm(gn,axis=1,keepdims=True),1e-12);FN=np.zeros_like(P);FN[tl]=gn[:,None]
+        q=ml==ci[0];dz=q&(((P[:,0]>6.9)&(np.abs(FN[:,0])<.6))|((P[:,1]>2.99)&(P[:,0]<6.98)&(np.abs(FN[:,1])<.6)));cl=cl.copy();cl[dz]*=.06
     V['c'][:,:3]=np.round(np.sqrt(np.clip(cl/2,0,1))*255);V['d'][:,:3]=np.round(day*255);V['d'][:,3]=np.round(su*255);V['a'][:,:3]=np.round(la*255)
     for m in [*range(len(me.materials)),1000]:
         n=me.materials[m].name if m<1000 else (BK[0] if BK else '');t=tl[mi==m]

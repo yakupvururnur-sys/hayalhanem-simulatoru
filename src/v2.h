@@ -17,8 +17,8 @@ void main(){vec4 t=uFg.x>0?texture(uAl,U):vec4(1);if((uFg.w&1)>0&&t.a<.42)discar
  if((uFg.w&2)>0){float f=.04+.96*pow(1.-nv,5.);vec3 r=envs(P,reflect(-v,n),.03);O=vec4(tone(r*f*1.6+al*irr*.03),clamp(f*1.3+.05,0.,1.));return;}
  if((uFg.w&4)>0){vec3 e=pow(texture(uTV,vec2(U.x,1.-U.y)).rgb,vec3(2.2))*1.15/uExp*1.3;O=fin(e+envs(P,reflect(-v,n),.15)*.03,0.);return;}
  vec3 c=al*(1.-me)*(irr+sun);
- if(uCube<.5)c+=envs(P,reflect(-v,n),pow(ro,.8))*(F0*AB.x+AB.y)*occ;
+ if(uCube<.5)c+=envs(P,reflect(-v,n),1.22*pow(ro,.55))*(F0*AB.x+AB.y)*occ;
  {vec3 h=normalize(uSun+v);float nh=max(dot(n,h),0.),aa=max(ro*ro,.02),a2=aa*aa,dd=nh*nh*(a2-1.)+1.;float D0=a2/(3.1416*dd*dd);c+=F0*min(D0,40.)*SC*sv*3.1416*step(.001,g1)*.25/max(.25,nv+g1)*g1/g0*(1.-.6*ro);}
- float gl=0.;if(uMt.w>0.){if((uFg.w&8)>0){c=al*uMt.w*K*mix(.02,1.,uLamp);gl=.45*uLamp;}else c+=al*uMt.w*.75/uExp*1.25;}
+ c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.86);float gl=0.;if(uMt.w>0.){if((uFg.w&8)>0){c=al*uMt.w*K*mix(.02,1.,uLamp);gl=.45*uLamp;}else c+=al*uMt.w*.75/uExp*1.25;}
  O=fin(c,gl);})";
 static Prog pV;static int uPSl;static bool v2init=true;

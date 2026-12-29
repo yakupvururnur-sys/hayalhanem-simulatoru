@@ -73,7 +73,7 @@ enum{CYL,SPH,LEAF,CUP,PINE,TUFT,CAR,CARG,VAN,VANG,BOX,SBOX,SCYL,SSPH,BISC,NSH};
 #endif
 static void put(int fl,int s,const M&m,V3 c,int mat){
 #ifdef V2
-  if(v2init&&fl==0&&m.m[3]>-7&&m.m[3]<7&&m.m[11]<6.05f)return;
+  if(v2init&&fl==0&&m.m[3]>-7&&m.m[3]<(m.m[7]>2.6f?7.5f:7.f)&&m.m[11]<6.05f)return;
 #endif
   Inst&i=ins[s][fl][nin[s][fl]<2299?nin[s][fl]++:2299];for(int k=0;k<12;k++)i.r[k]=m.m[k];i.c[0]=c.x;i.c[1]=c.y;i.c[2]=c.z;i.c[3]=mat;}
 static void lathe(const float*r,const float*y,int n,int seg){for(int i=0;i<n-1;i++){float dr=r[i+1]-r[i],dy=y[i+1]-y[i],l=Sqrt(dr*dr+dy*dy)+1e-6f;for(int s=0;s<seg;s++){float a=6.28319f*s/seg,b=6.28319f*(s+1)/seg;float ca=jcos(a),sa=jsin(a),cb=jcos(b),sb=jsin(b);
