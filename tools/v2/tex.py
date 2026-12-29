@@ -31,6 +31,27 @@ def kitap():
         im.paste(c,(i*64,1536,i*64+64,1664))
     p=np.ones((384,2048,3),'f4')*np.array([222,212,188]);p*=(.86+.14*n.random((1,2048,1)));im.paste(Image.fromarray(p.astype('u1')),(0,1664));im.save(P+'/scr/kitap.png')
 kitap()
+def dal():
+    a=Image.open(P+'/m/tree_small_02/textures/tree_small_02_leaves_diff_1k.jpg').convert('RGB') if 0 else Image.open(P+'/m/island_tree_01/textures/island_tree_01_leaves_diff_1k.jpg').convert('RGB');n=np.random.default_rng(6);L=[]
+    for b in((10,15,155,420),(165,15,350,410),(520,40,670,380),(700,10,850,430),(10,630,190,1010),(210,580,370,1020),(425,610,580,1020)):
+        q=a.crop(b);g=np.asarray(q,'f4');al=np.clip((g.max(2)-22)*8,0,255).astype('u1');L.append(Image.fromarray(np.dstack([g.astype('u1'),al]),'RGBA'))
+    o=Image.new('RGBA',(1024,1024),(60,85,30,0))
+    for i in range(120):
+        q=L[int(n.integers(0,7))];s=.38+.22*n.random();r=.86*np.sqrt(n.random());t=n.random()*6.283;q=q.resize((int(q.width*s),int(q.height*s)),3);k=.65+.45*n.random();g=np.asarray(q,'f4').copy();g[...,:3]*=k*np.array([.85,1.,.8]);q=Image.fromarray(np.clip(g,0,255).astype('u1'),'RGBA').rotate(np.degrees(t)+90+n.normal()*25,expand=True,resample=3);o.alpha_composite(q,(int(max(0,min(1023-q.width,512+r*430*np.cos(t)-q.width/2))),int(max(0,min(1023-q.height,512-r*430*np.sin(t)-q.height/2)))))
+    o.resize((512,512),3).save(P+'/t/dal.png')
+dal()
+def arac():
+    im=Image.new('RGB',(1024,1024),'#07090c');d=ImageDraw.Draw(im)
+    for cx,t,v in((250,'km/s','0'),(774,'x1000','1')):
+        d.ellipse((cx-200,56,cx+200,456),outline='#2c333c',width=10)
+        for k in range(9):a=np.radians(135+k*33.75);d.line((cx+165*np.cos(a),256+165*np.sin(a),cx+190*np.cos(a),256+190*np.sin(a)),fill='#e8ecf0',width=6);d.text((cx+132*np.cos(a),256+132*np.sin(a)),str(k*20 if cx<500 else k),font=F(28),fill='#cfd6dd',anchor='mm')
+        a=np.radians(140);d.line((cx,256,cx+150*np.cos(a),256+150*np.sin(a)),fill='#ff5a1f',width=9);d.ellipse((cx-22,234,cx+22,278),fill='#222');d.text((cx,360),t,font=F(24,0),fill='#8a939d',anchor='mm')
+    d.rectangle((0,512,1024,1024),fill='#101820');d.line([(60,980),(300,860),(520,900),(700,700),(960,560)],fill='#2f7de0',width=22);d.line([(100,560),(420,780),(980,940)],fill='#2a3542',width=14);d.line([(0,740),(1024,700)],fill='#2a3542',width=14);d.ellipse((500,870,560,930),fill='#fff');d.ellipse((512,882,548,918),fill='#2f7de0');d.rounded_rectangle((30,536,470,640),18,fill='#0b0f14');d.text((54,556),'Muhabbet Kafe',font=F(40),fill='#fff');im.save(P+'/scr/gosterge.png')
+    im=Image.new('RGB',(1600,580),'#14181b');d=ImageDraw.Draw(im);d.text((60,34),'Tatlılar',font=F(58),fill='#f7c95a');d.text((900,34),'İçecekler',font=F(58),fill='#f7c95a')
+    for i,(a,b) in enumerate([('Künefe','180'),('Fıstıklı baklava','160'),('Fırın sütlaç','110'),('Çilekli çikolatalı pasta','150'),('Havuçlu tarçınlı kek','130')]):y=130+i*82;d.text((60,y),a,font=F(38,0),fill='#f1efe8');d.text((770,y),b+' ₺',font=F(38),fill='#f1efe8',anchor='ra')
+    for i,(a,b) in enumerate([('Çay','20'),('Türk kahvesi','70'),('Limonata','75'),('Ihlamur','50'),('Sıcak süt','45')]):y=130+i*82;d.text((900,y),a,font=F(38,0),fill='#f1efe8');d.text((1530,y),b+' ₺',font=F(38),fill='#f1efe8',anchor='ra')
+    im.save(P+'/scr/menu.png')
+arac()
 def shot(i,w,h):
     p=f'{P}/scr/src{i}.png'
     if os.path.exists(p):im=Image.open(p).convert('RGB');k=max(w/im.width,h/im.height);im=im.resize((int(im.width*k)+1,int(im.height*k)+1),3);return im.crop((0,0,w,h))

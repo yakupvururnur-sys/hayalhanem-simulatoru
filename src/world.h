@@ -79,12 +79,13 @@ static const float YR[4]={0,1.5708f,3.14159f,-1.5708f};
 static void led(Place o,float x,float y,float z,float w,float h,float d,V3 c){B(o,x,y,z,w,h,d,c,M_EMIT,0).solid=0;}
 static void panel(float x,float z,float w,float d){Place o={0,0,0};w*=1.75f;if(d>.15f)d=.17f;B(o,x,H-.05f,z,w+.03f,.05f,d+.03f,WAL,M_METAL,.004f);B(o,x,H-.058f,z,w,.02f,d,{1,.965f,.90f},M_EMIT,0);}
 static void skirting(float x0,float x1,float z0,float z1){(void)x0;(void)x1;(void)z0;(void)z1;}
-static void chair(Place p,V3 c){{V3 q=at(p,0,.50f,0);reg(K_SIT,q,YR[p.r&3]);}V3 m={.08f,.08f,.085f};
+static void chair(Place p,V3 c){int n0=nBox;{V3 q=at(p,0,.50f,0);reg(K_SIT,q,YR[p.r&3]);}V3 m={.08f,.08f,.085f};
   B(p,0,.42f,0,.50f,.09f,.48f,c,M_FABRIC,.035f);B(p,0,.56f,.23f,.46f,.52f,.07f,c,M_FABRIC,.03f);B(p,0,.46f,.25f,.06f,.2f,.03f,m,M_METAL);
   B(p,0,.08f,0,.05f,.34f,.05f,m,M_METAL,.01f);B(p,0,.05f,0,.56f,.035f,.06f,m,M_PLASTIC,.012f);B(p,0,.05f,0,.06f,.035f,.56f,m,M_PLASTIC,.012f);
   for(int i=0;i<4;i++)B(p,i<2?(i?.26f:-.26f):0,0,i<2?0:(i==2?.26f:-.26f),.05f,.05f,.05f,BLACK,M_PLASTIC,.02f);
   B(p,-.28f,.60f,.02f,.05f,.03f,.28f,m,M_PLASTIC,.012f);B(p,.28f,.60f,.02f,.05f,.03f,.28f,m,M_PLASTIC,.012f);
-  B(p,-.28f,.45f,.06f,.03f,.16f,.04f,m,M_PLASTIC);B(p,.28f,.45f,.06f,.03f,.16f,.04f,m,M_PLASTIC);}
+  B(p,-.28f,.45f,.06f,.03f,.16f,.04f,m,M_PLASTIC);B(p,.28f,.45f,.06f,.03f,.16f,.04f,m,M_PLASTIC);
+  if(V2W&&curRoom<2&&FY==0)for(int i=n0;i<nBox;i++)boxes[i].solid=0;}
 static void woodChair(Place p,V3 seat){{V3 q=at(p,0,.45f,0);reg(K_SIT,q,YR[p.r&3]);}for(int i=0;i<4;i++)B(p,(i&1)?.20f:-.20f,0,(i&2)?.19f:-.19f,.022f,.43f,.022f,WAL,M_METAL,0);
   B(p,0,.42f,0,.47f,.05f,.45f,seat,M_PLASTIC,.022f);B(p,0,.46f,.205f,.45f,.36f,.04f,seat,M_PLASTIC,.018f);}
 static void monitor(Place p,float lx,float lz,int slot,float y=.75f){{V3 q=at(p,lx,y+.3f,lz);reg(K_PC,q);}B(p,lx,y,lz+.02f,.24f,.015f,.17f,BLACK,M_PLASTIC,.005f);B(p,lx,y,lz,.04f,.16f,.03f,BLACK,M_PLASTIC);

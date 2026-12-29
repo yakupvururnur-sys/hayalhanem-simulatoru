@@ -2,7 +2,7 @@
 // V2 çizicisi: Blender'da kurulup ışığı işlenmiş odalar. Veriyi kabuk yükler (oda.bin), burada yalnız gölgelendirici ve geçişler var.
 extern "C"{int v2ready();void v2draw(int prog,int pass);void v2sky(int prog,int on);}
 static const char*VS_V=HDR R"(layout(location=0)in vec3 aP;layout(location=1)in vec4 aN;layout(location=2)in vec4 aT;layout(location=3)in vec2 aU;layout(location=4)in vec2 aL;layout(location=5)in vec4 aC;layout(location=6)in vec4 aD;layout(location=7)in vec4 aA;
-uniform mat4 uVP;out vec3 P,N,C;out vec4 T,D;out vec2 U,L;out vec3 A;void main(){P=aP;N=aN.xyz;T=aT;U=vec2(aU.x,1.-aU.y);L=vec2(aL.x,1.-aL.y);C=aC.rgb*aC.rgb*2.;D=aD;A=aA.rgb;gl_Position=uVP*vec4(aP,1.);})";
+uniform mat4 uVP;uniform vec4 uMd[3];out vec3 P,N,C;out vec4 T,D;out vec2 U,L;out vec3 A;void main(){vec4 q=vec4(aP,1);P=vec3(dot(uMd[0],q),dot(uMd[1],q),dot(uMd[2],q));mat3 R=transpose(mat3(uMd[0].xyz,uMd[1].xyz,uMd[2].xyz));N=R*aN.xyz;T=vec4(R*aT.xyz,aT.w);U=vec2(aU.x,1.-aU.y);L=vec2(aL.x,1.-aL.y);C=aC.rgb*aC.rgb*2.;D=aD;A=aA.rgb;gl_Position=uVP*vec4(P,1.);})";
 static const char*FS_V=R"(in vec3 P,N,C;in vec4 T,D;in vec2 U,L;in vec3 A;uniform sampler2D uAl,uNm,uDM,uLp,uSu,uTV;uniform vec4 uMt,uMc;uniform ivec4 uFg;uniform float uPS;out vec4 O;
 const float K=.365;
 void main(){vec4 t=uFg.x>0?texture(uAl,U):vec4(1);if((uFg.w&1)>0&&t.a<.42)discard;vec3 al=pow(t.rgb,vec3(2.2))*uMc.rgb*C;vec3 n=normalize(N),ng;if(!gl_FrontFacing)n=-n;ng=n;float ro=uMt.x,me=uMt.z;
@@ -10,7 +10,8 @@ void main(){vec4 t=uFg.x>0?texture(uAl,U):vec4(1);if((uFg.w&1)>0&&t.a<.42)discar
  ro=clamp(ro,.05,1.);{vec3 a=dFdx(n),b=dFdy(n);ro=sqrt(sqrt(clamp(ro*ro*ro*ro+min((dot(a,a)+dot(b,b))*.5,.18),0.,1.)));}
  vec3 d,a;float s;if(uFg.z>0){d=texture(uDM,L).rgb;a=texture(uLp,L).rgb;s=texture(uSu,L).r;}else{d=D.rgb;a=A;s=D.a;}
  vec3 irr=K*16.*(d*d*uDay*2.1+a*a*mix(.02,1.,uLamp)*1.5)+vec3(.004,.005,.008);
- vec3 v=normalize(uEye-P);float g0=max(dot(ng,uSun),.12),g1=max(dot(n,uSun),0.);float ps=uPS>.5&&s>.01?1.-shadow(P,ng):0.;float sv=s*8./.787*K*(uSunC.x/9.5)*(1.-ps);vec3 SC=vec3(1.,.80,.56);
+ bool dy=uFg.z<0;if(dy)irr=probe(P,n);
+ vec3 v=normalize(uEye-P);float g0=max(dot(ng,uSun),.12),g1=max(dot(n,uSun),0.);float ps=uPS>.5&&s>.01?1.-shadow(P,ng):0.;float sv=s*8./.787*K*(uSunC.x/9.5)*(1.-ps);vec3 SC=vec3(1.,.80,.56);if(dy){float k=max(dot(ng,uSun),0.);sv=k>0.?shadow(P,ng)*uSunC.x/3.1416:0.;g0=1.;SC=uSunC/max(uSunC.x,.01);if(uSunC.x<.01)sv=0.;}
  vec3 sun=SC*sv*clamp(g1/g0,0.,1.7);if((uFg.w&1)>0)sun=SC*sv*.8;
  float nv=clamp(dot(n,v),.02,1.);vec3 F0=mix(vec3(.04),al,me);vec4 r4=ro*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a4=min(r4.x*r4.x,exp2(-9.28*nv))*r4.x+r4.y;vec2 AB=vec2(-1.04,1.04)*a4+r4.zw;
  float occ=clamp(dot(irr+sun*.3,vec3(.5)),0.,1.);occ=mix(occ,sqrt(occ),.5);

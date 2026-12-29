@@ -1,7 +1,7 @@
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy
 if __name__=='__main__':bpy.ops.wm.read_factory_settings(use_empty=True)
-from rooms import *
+from play import *
 def lights(sun=1,sky=1):
     s=bpy.context.scene;w=bpy.data.worlds.new('w');s.world=w;w.use_nodes=True;t=w.node_tree;bg=t.nodes['Background'];g=t.nodes.new('ShaderNodeTexGradient');tc=t.nodes.new('ShaderNodeTexCoord');sp=t.nodes.new('ShaderNodeSeparateXYZ');r=t.nodes.new('ShaderNodeValToRGB');mp=t.nodes.new('ShaderNodeMapRange');mp.inputs[1].default_value=-1
     t.links.new(tc.outputs['Generated'],sp.inputs[0]);t.links.new(sp.outputs[2],mp.inputs[0]);t.links.new(mp.outputs[0],r.inputs[0]);t.links.new(r.outputs[0],bg.inputs[0]);e=r.color_ramp.elements;e[0].position=.40;e[0].color=(.20,.19,.15,1);e[1].position=.56;e[1].color=(.86,.80,.72,1);q=e.new(.85);q.color=(.42,.60,.95,1);bg.inputs[1].default_value=7.*sky
@@ -10,7 +10,7 @@ def camera(x,y,z,yaw,pitch,fov,res):
     s=bpy.context.scene;c=bpy.data.cameras.new('c');o=bpy.data.objects.new('c',c);s.collection.objects.link(o);s.camera=o;c.sensor_fit='VERTICAL';c.angle=fov;c.clip_start=.02
     o.matrix_world=G@M.Translation((x,y,z))@M.Rotation(-yaw,4,'Y')@M.Rotation(pitch,4,'X');s.render.resolution_x,s.render.resolution_y=res
 def build():
-    mats();loadbooks();office();partition();social()
+    mats();loadbooks();office();partition();social();buildplay()
 if __name__=='__main__':
     import time;t0=time.time();build();lights();s=bpy.context.scene;print('kurulum',time.time()-t0,'nesne',len(bpy.data.objects))
     if '--save' in sys.argv:bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index('--save')+1])

@@ -72,12 +72,16 @@ static void afterRead(){pT=0;uiMsg(0,ppl[8].name,(day&1)?"[p|Bugün okuma|20 say
 static void endDay(){float inc=14000+st[3]*16000+subs/1e6f*1500,out=17000+lvl*1200;para+=inc-out;if(para<0)para=0;st[1]=Clamp(st[1]*.90f-.02f,0,1);st[0]=Clamp(st[0]*.90f-.01f,0,1);st[3]=Clamp(st[3]*.92f-.01f,0,1);fromPark();crowd(false);
   fs0();fs("Bağış ve kanal geliri ");fnum((int)inc);fs(" ₺, gider ");fnum((int)out);fs(" ₺. Kasada ");fnum((int)para);fs(" ₺ var. Abone sayısı ");fnum((int)subs);fs(". ");fs(st[1]<.3f?"Ekip çok yoruldu, yayla veya izin iyi gelir.":st[0]<.35f?"Muhabbet azaldı, kişilerle biraz oturmak lazım.":"Ekip iyi, Allah bereket versin.");
   phase=300;stats();static char h[48];int n=0;for(const char*c=DN[(day-1)%7];*c;)h[n++]=*c++;for(const char*c=" bitti";*c;)h[n++]=*c++;h[n]=0;uiFinish(h,fb,"Yeni güne başla");}
-EX void nextDay(){if(phase!=300)return;day++;pf=0;pl={2.2f,0,4.4f};yaw=.85f;pitch=-.05f;camMode=0;startDay();uiSave();uiToast(DN[(day-1)%7]);}
+EX void nextDay(){if(phase!=300)return;
+#ifdef V2
+  playReset();
+#endif
+  day++;pf=0;pl={2.2f,0,4.4f};yaw=.85f;pitch=-.05f;camMode=0;startDay();uiSave();uiToast(DN[(day-1)%7]);}
 EX float saveGet(int i){switch(i){case 0:return day;case 1:return (int)(subs/1000);case 2:return (float)(subs-(int)(subs/1000)*1000.0);case 3:return st[0];case 4:return st[1];case 5:return st[3];case 6:return para;case 7:return lvl;case 8:return won;}return 0;}
 EX void saveSet(int i,float v){switch(i){case 0:day=(int)v;break;case 1:subs=v*1000.0;break;case 2:subs+=v;break;case 3:st[0]=v;break;case 4:st[1]=v;break;case 5:st[3]=v;break;case 6:para=v;break;case 7:lvl=(int)v;break;case 8:won=v>.5f;break;}}
 EX void begin(){startDay();uiStudio(lvl,60000*(lvl+1));}
 EX void upgrade(){float c=60000.f*(lvl+1);if(lvl>=8)return;if(para<c){uiToast("Bütçe yetmiyor");return;}para-=c;lvl++;stats();uiStudio(lvl,60000*(lvl+1));uiToast("Stüdyo gelişti, videolar daha çok izlenecek");uiSave();}
-EX void joinVakit(){if(vkOn<0||pf==7||eleT>0||talking!=-1||rideT>=0||namT>0)return;vkOn=-1;uiVakit("");tod+=12;bump(0,.012f);bump(1,.02f);if(camMode)camMode=0;namT=5;namSet(true);}
+EX void joinVakit(){if(drv){uiToast("Önce arabayı durdurup in");return;}if(vkOn<0||pf==7||eleT>0||talking!=-1||rideT>=0||namT>0)return;vkOn=-1;uiVakit("");tod+=12;bump(0,.012f);bump(1,.02f);if(camMode)camMode=0;namT=5;namSet(true);}
 static bool namSv[190];static void namSet(bool on){for(int i=audA;i<audB;i++){if(on){namSv[i]=ppl[i].on;ppl[i].on=false;}else ppl[i].on=namSv[i];}for(int i=nmA;i<nmB;i++)ppl[i].on=on;}
 static int sndr(int g){int a[]={6,0,8,ilA,13,kaA};return a[g];}
 static void chatYield();
@@ -89,7 +93,15 @@ static void launch(){chatYield();evOn=0;evW=0;float r=rf();
   else{evOn=1;for(int k=0;k<12;k++){evI=(int)(rf()*NEV)%NEV;bool b=false;for(int o:evOld)b|=o==evI;if(!b)break;}for(int k=3;k;k--)evOld[k]=evOld[k-1];evOld[0]=evI;uiMsg(EV[evI].g,ppl[sndr(EV[evI].g)].name,fmt(EV[evI].t),0);}
   if(evOn==1)for(int i=0;i<3;i++)uiReply(EV[evI].g,i,fmt(EV[evI].o[i]));
   snd(0,.7f,0);uiObj(evOn==6?"Ana Grup'a fotoğraflı malumat geldi":"Yeni malumat var: tabletten cevap ver");}
-static void evDone(){evOn=0;evT=26+rf()*22;uiObj(sohOn&&!sohDone?"Cumartesi sohbeti başladı: asansörle 4. kata gel":"Katları dolaş, malumatları takip et");}
+
+#ifdef V2
+static bool playBusy();
+#endif
+static void evDone(){evOn=0;evT=26+rf()*22;
+#ifdef V2
+  if(playBusy())return;
+#endif
+  uiObj(sohOn&&!sohDone?"Cumartesi sohbeti başladı: asansörle 4. kata gel":"Katları dolaş, malumatları takip et");}
 static void emoAns(int g,int c);
 static bool lifeReply(int g,int c){if(chatReply(g,c))return true;if(phase!=100||!evOn)return false;
   if(evOn==1&&EV[evI].g==g){const Ev&e=EV[evI];uiReplyClear(g);uiMsg(g,"Ofis 1",fmt(e.o[c]),1);uiMsg(g,ppl[sndr(g)].name,fmt(e.r[c]),0);bump(0,e.e[c][0]*.01f);bump(1,e.e[c][1]*.01f);money(e.e[c][2]);bump(3,e.e[c][3]*.01f);subs+=e.e[c][4]*100;evDone();return true;}
@@ -131,6 +143,10 @@ static int lifeNear(){auto nr=[&](float x,float z,float r){float a=pl.x-x,b=pl.z
   if(sohOn&&pf==2){if(trayN<=0&&nr(-6.4f,6.0f,1.5f))return 110;if(trayN>0)for(int i=sohA;i<sohB;i++)if(ppl[i].on&&!cupOn[i]&&nr(ppl[i].p.x,ppl[i].p.z,1.25f))return 111;}
   if(pf==0&&phase==100&&tod>=(day%7==0?1080:1200)&&!(sohOn&&!sohDone)&&!(ct&&!ctDone)&&nr(4.3f,2.0f,1.7f))return 106;return -1;}
 static const char*nearTxt(int n){if(n==150)return "Kalk";static const char*t[]={"Ateşi yak","Çayı koy","Derse otur","Minibüse bin, dön","Günü bitir","Dışarı çık","Binaya gir","Halkaya otur","Çay tepsisini al","Çay ver"};return t[n-102];}
+
+#ifdef V2
+static bool playBusy();
+#endif
 static void updLife(float dt){
   if(phase!=-1&&phase!=200&&phase!=300&&!trip)tod+=dt*1.5f;else if(phase==210)tod+=dt*.8f;
   static int lm=-1;int m=(int)tod/5;if(m!=lm){lm=m;uiClock(day,m*5);}
@@ -144,7 +160,11 @@ static void updLife(float dt){
   if(parkI>=0&&ppl[parkI].pose==SIT){parkT+=dt;if(parkT>75&&talking!=parkI){int i=parkI;fromPark(true);uiTag(ppl[i].name,"Ödevini bitirdi");uiMsg(G_ANA,ppl[i].name,"Abi ödevi bitirdim, otoparktan çıktım. Hakkını helal et, bir daha aksatmam.",0);snd(0,.7f,0);}}
   if(phase==100){
     if(evOn){evW+=dt;if(evW>75){int g=evOn==1?EV[evI].g:evOn==2?G_IKA:G_ANA;if(evOn==4)ctInv=1;uiReplyClear(g);if(evOn!=6){uiMsg(g,ppl[0].name,"Abi cevap gelmeyince biz idare ettik.",0);bump(1,-.02f);}evDone();}}
-    else if(tod<1230&&!(sohOn&&!sohDone&&pf==2)&&(evT-=dt)<=0)launch();
+    else if(
+#ifdef V2
+      !playBusy()&&
+#endif
+      tod<1230&&!(sohOn&&!sohDone&&pf==2)&&(evT-=dt)<=0)launch();
     if(day%7==6&&!sohOn&&!sohDone&&tod>=1200){sohOn=true;shT=0;crowd(true);snd(0,.8f,0);uiMsg(G_ANA,ppl[recep].name,"Salon doldu abi, sohbet başlıyor. Çay tepsisi asansörün yanında hazır.",0);uiObj("Sohbet başladı: 4. kata gel, istersen tepsiyi alıp çay dağıt");}
     if(sohOn&&!sohDone){if(pf==2&&(shT+=dt)>45){sohDone=true;float g=6000+lvl*1500;subs+=g;bump(0,.05f);bump(3,.04f);money(9);uiToast("Sohbet çok bereketli geçti");uiMsg(G_SM,ppl[smLead].name,"Canlı yayın çok izlendi abi, abone sayısı fırladı!",0);uiObj("Sohbet bitti. Masana dönüp günü bitirebilirsin");}else if(tod>1360){sohDone=true;bump(3,-.02f);uiObj("Sohbete yetişemedin. Masana dönüp günü bitirebilirsin");}}
     if(ct&&!ctAsk&&tod>=1020&&!evOn){ctAsk=true;evOn=4;evW=0;uiMsg(G_ANA,ppl[leader].name,ct==1?"Abi akşam 21.00'de müzakere var. Vakıflar tamam, özel davetli olarak kimleri çağıralım?":"Abi akşam 21.00'de İletişim salonunda mektup okuma var. Dar daire olacak, kimler gelsin?",0);uiReply(G_ANA,0,"Gelecek vaad eden iki kişiyi çağırın.");uiReply(G_ANA,1,"Uzun zamandır destek olan esnaf abileri çağırın.");uiReply(G_ANA,2,"Geçen günkü Lütfü'yü de alın, renk olsun.");snd(0,.7f,0);uiObj("Ana Grup: davetlileri belirle");}

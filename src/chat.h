@@ -95,7 +95,15 @@ const int NTOP=sizeof(TOP)/sizeof(TOP[0]);
 static const char*GR1[]={"Aleyküm selam abi","Aleyküm selam ve rahmetullah abi","Hoş geldin abi","Hayırlı günler abi","Selam abi, buyur"},*AK[]={"Tamam abi.","Anlaşıldı abi.","Baş üstüne abi.","Tamamdır abi, not aldım.","Olur abi.","Haklısın abi.","İnşallah abi.","Eyvallah abi.","Bunu ekibe de iletiyorum abi.","Hemen bakıyorum abi."},*DOI[]={"Hallediyorum abi.","Hemen başlıyorum abi.","Tamam abi bende.","İki kişi geçtik abi, yapıyoruz.","Üstleniyorum abi."},*DON[]={"Dediğin iş tamam abi ✅","Bitti abi, bir bakarsın ✅","Hallettik abi ✅\nFotoğrafı da burada","Tamamlandı abi ✅\nBaşka bir şey var mı?"},*QU[]={"Bakıp hemen yazıyorum abi.","Tam bilmiyorum abi, sorup döneceğim.","Şu an konuşuyorduk onu abi.","Evet abi, yolunda.","Biraz gecikti ama oluyor abi.","Henüz değil abi, akşama.","{b} ilgileniyor abi, sorayım.","Sana özelden yazayım abi."},*PRS[]={"Allah razı olsun abi 🙏","Çok sevindik abi","Bunu okuyunca yorgunluk gitti abi","Hep beraber abi, elhamdülillah","Dualarını bekleriz abi"};
 static void callP(int w,int team);
 static int teamOf(int w){for(int i=0;i<6;i++)if(TL_[i]==w)return i;static const u8 gt[10]={0,0,1,2,3,4,1,5,1,0};for(int g=1;g<6;g++)for(int k=0;k<5;k++)if(GM[g][k]==w)return gt[g];return 0;}
-EX void gSay(int g,int mg,int mi){if(g<0||g>5||!inB[0][0])return;uiMsg(g,"Ofis 1",inB[0],1);roles(g);int m=mg>=0&&mg<6&&mi>=0&&mi<5?GM[mg][mi]:-1;int w=m>=0?m:voice(g);scR[0]=w;auto rp=[&](const char*t,float d=2.f,int who=-1){static char ring[8][500];static int ri=0;const char*f=fmtS(t);char*o=ring[ri=(ri+1)%8];int i=0;for(;f[i]&&i<498;i++)o[i]=f[i];while(i>0&&(u8)f[i]>=0x80&&(u8)f[i]<0xC0)i--;o[i]=0;later(d+rf()*1.5f,g,who<0?w:who,o,0);};
+
+#ifdef V2
+EX void gather();static bool gOnF();
+#endif
+EX void gSay(int g,int mg,int mi){if(g<0||g>5||!inB[0][0])return;uiMsg(g,"Ofis 1",inB[0],1);roles(g);
+#ifdef V2
+  if((has("bahçe")&&(has("herkes")||has("toplan")||has("çık")||has("in"))&&!gOnF())||(gOnF()&&has("işin"))){gather();return;}
+#endif
+  int m=mg>=0&&mg<6&&mi>=0&&mi<5?GM[mg][mi]:-1;int w=m>=0?m:voice(g);scR[0]=w;auto rp=[&](const char*t,float d=2.f,int who=-1){static char ring[8][500];static int ri=0;const char*f=fmtS(t);char*o=ring[ri=(ri+1)%8];int i=0;for(;f[i]&&i<498;i++)o[i]=f[i];while(i>0&&(u8)f[i]>=0x80&&(u8)f[i]<0xC0)i--;o[i]=0;later(d+rf()*1.5f,g,who<0?w:who,o,0);};
   if(m>=0&&m==silent)silent=-1;
   if(parkI>=0&&(has("affet")||has("geri gel")||has("çıkabilir"))){int k=parkI;fromPark(true);bump(0,.02f);uiTag(ppl[k].name,"Affedildi");rp("Allah razı olsun abi, hemen geliyorum",2,k);return;}
   if(m>=0&&has("otopark")){if(parkI>=0||w==visI())uiToast("Otopark masası şu an dolu");else{toPark(w);uiTag(ppl[w].name,"Otoparkta");bump(1,.02f);bump(0,-.02f);rp(PA[0]);}return;}

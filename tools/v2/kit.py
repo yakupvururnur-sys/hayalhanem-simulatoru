@@ -9,6 +9,18 @@ class at:
     def __init__(s,x=0,y=0,z=0,yaw=0,sc=1,rx=0,rz=0):s.m=M.Translation((x,y,z))@M.Rotation(yaw,4,'Y')@M.Rotation(rx,4,'X')@M.Rotation(rz,4,'Z')@M.Diagonal((*(sc if isinstance(sc,tuple) else (sc,)*3),1))
     def __enter__(s):ST.append(ST[-1]@s.m)
     def __exit__(s,*a):ST.pop()
+DYN={};SPAWN=[]
+class dyn:
+    """hareketli eşya: ilk kullanımda model olur, her kullanımda oyuna başlangıç yeri yazılır"""
+    def __init__(s,n,x=0,y=0,z=0,yaw=0,spawn=True):s.n=n;s.a=at(x,y,z,yaw);s.sp=spawn
+    def __enter__(s):s.a.__enter__();s.w=ST[-1].copy();s.pre=set(bpy.data.objects);return s
+    def __exit__(s,*e):
+        new=[o for o in bpy.data.objects if o not in s.pre];s.a.__exit__();iv=G@s.w.inverted()@GI
+        for o in new:
+            if s.n in DYN:bpy.data.objects.remove(o)
+            else:o.matrix_world=iv@o.matrix_world;o['dyn']=s.n
+        if new:DYN.setdefault(s.n,len(DYN))
+        if s.sp:SPAWN.append((s.n,*s.w.translation,-math.atan2(s.w[0][2],s.w[0][0])))
 def img(p,srgb):
     i=bpy.data.images.load(p,check_existing=True);i.colorspace_settings.name='sRGB' if srgb else 'Non-Color';return i
 def mat(n,d=None,nor=None,r=None,col=(1,1,1),rough=.5,metal=0,tile=1.,nstr=1.,emit=0,glass=0,alpha=0,atlas=None,rmul=1.,spec=.5):
@@ -142,7 +154,7 @@ def quad(P,m,uv=((0,0),(1,0),(1,1),(0,1)),tint=(1,1,1),lm=0):
     me=bpy.data.meshes.new('quad');me.from_pydata([V(p) for p in P],[],[(0,1,2,3)]);me.materials.append(bpy.data.materials[m]);u=me.uv_layers.new(name='UV')
     for i in range(4):u.data[i].uv=uv[i]
     paint(me,tint);return obj('quad',me,lm,0)
-LIB={};DEC=dict(potted_plant_02=.30,potted_plant_04=.28,ceramic_vase_03=.10,binder_notebook=.16,desk_lamp_arm_01=.4,stationery_supplies=.35,modern_wooden_cabinet=.4,pachira_aquatica_01=.8,ceramic_pot=.5)
+LIB={};DEC=dict(potted_plant_02=.30,potted_plant_04=.28,ceramic_vase_03=.10,binder_notebook=.16,desk_lamp_arm_01=.4,stationery_supplies=.35,modern_wooden_cabinet=.4,pachira_aquatica_01=.8,ceramic_pot=.5,strawberry_chocolate_cake=.10,carrot_cake=.16,dining_chair_02=.10,modern_ceiling_lamp_01=.35,planter_box_01=.3,croissant=.6,wooden_picnic_table=.25,football=.4)
 def asset(k,parts=None,x=0,y=0,z=0,yaw=0,sc=1,tint=(1,1,1),lm=0,dec=1.,center=True,rx=0,rz=0):
     """hazır model: parts=nesne adları; taban ortası orijine alınır"""
     if k not in LIB:

@@ -30,7 +30,7 @@ static void updGroups(float dt){for(int i=0;i<nPe;i++){Pend&p=pend[i];if((p.t-=d
 // ---- ekip başını Ofis 1'e çağırma ----
 static int vS=0,vI=-1,vT_=0;static float vt=0;static V3 vP;static int vF,vPo;static float vY,vSe;
 static int visI(){return vS?vI:-1;}
-static void callP(int w,int team){if(vS){uiToast("Ofiste zaten bir misafirin var");return;}if(w==parkI||trip||pf==7||w==pkLv||(w==leader&&phase>=0&&phase<56&&day==1)||ppl[w].fl==6){uiToast("Şu an gelemiyor");return;}Person&q=ppl[w];vI=w;vT_=team;vP=q.p;vF=q.fl;vPo=q.pose==WALK?STAND:q.pose;vY=q.yaw;vSe=q.seat;vS=1;vt=0;q.on=false;fs0();fs(q.name);fs(" yukarı geliyor");uiToast(fb);}
+static void callP(int w,int team){if(V2ON&&ppl[w].fl==6){uiToast("Şu an dışarıda, dönünce çağır");return;}if(vS){uiToast("Ofiste zaten bir misafirin var");return;}if(w==parkI||trip||pf==7||w==pkLv||(w==leader&&phase>=0&&phase<56&&day==1)||ppl[w].fl==6){uiToast("Şu an gelemiyor");return;}Person&q=ppl[w];vI=w;vT_=team;vP=q.p;vF=q.fl;vPo=q.pose==WALK?STAND:q.pose;vY=q.yaw;vSe=q.seat;vS=1;vt=0;q.on=false;fs0();fs(q.name);fs(" yukarı geliyor");uiToast(fb);}
 EX void callTeam(int t){if(t>=0&&t<=5)callP(TL_[t],t);}
 static void visEnd(){if(!vS)return;Person&q=ppl[vI];q.on=true;q.fl=vF;q.p=vP;q.yaw=vY;q.pose=vPo;q.seat=vSe;q.np=0;vS=0;vI=-1;}
 static void visGo(bool in){Person&q=ppl[vI];if(in){q.on=true;q.fl=0;q.p={-6.3f,0,7.3f};q.yaw=1.57f;V3 p[]={{1.2f,0,7.25f},{1.2f,0,5.0f},{2.3f,0,4.5f}};go(q,p,3,STAND,.6f);}else{V3 p[]={{1.2f,0,5.0f},{1.2f,0,7.25f},{-6.3f,0,7.3f}};go(q,p,3,STAND,-1.57f);}}

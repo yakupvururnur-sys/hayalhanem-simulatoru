@@ -255,9 +255,16 @@ def deskset(i):
     r=random.Random(i);S=['tube','edit','grade','edit'][i];monitor('scr_'+S,dz=-.17)
     with at(0,.753,.13):keyboard()
     pad(.36,.14,.24,.21);mouse(.36,.13,.753)
-    if i in(1,3):headset(-.42,.02,.5+i)
-    c=[(.72,.70,.64),(.60,.20,.05),(.70,.69,.66),(.05,.055,.07)][i];mug(.62,.75,.02,c,r.random()*6)
-    phone(-.58,.18,.2+.1*i);asset('binder_notebook',['binder_notebook_closed'],x=.60,y=.75,z=-.20,yaw=.2*i-.2,tint=[(.5,.5,.55),W3,(.3,.33,.4),W3][i]);tea(-.46,.75,-.10) if i%2==0 else None
+    if i in(1,3):
+        with dyn('kulaklik',-.42,.75,.02,.5+i):headset(0,0,0,0)
+    c=[(.72,.70,.64),(.60,.20,.05),(.70,.69,.66),(.05,.055,.07)][i];
+    with dyn(f'kupa{i}',.62,.75,.02,r.random()*6):mug(0,0,0,c)
+   
+    phone(-.58,.18,.2+.1*i);
+    with dyn(f'defter{i&1}',.60,.75,-.20,.2*i-.2):asset('binder_notebook',['binder_notebook_closed'],tint=[(.3,.33,.4),W3][i&1])
+    if i%2==0:
+        with dyn('cay',-.46,.75,-.10):tea(0,0,0)
+   
     penset(-.34 if i%2 else .46,-.25)
 def penset(x,z,y=.75):
     asset('stationery_supplies',['stationery_supplies_pencilcup'],x=x,y=y,z=z)
@@ -301,24 +308,36 @@ def office():
         with at(-.10,0,-.10):monitor('scr_tube',w=.82,h=.36,curve=.035,dz=-.05)
         pad(-.02,.20,.92,.34,tint=(.035,.022,.018))
         with at(-.10,.753,.20):keyboard()
-        mouse(.30,.20,.753);tea(-.78,.75,.02);phone(.62,-.16,.3);asset('binder_notebook',['binder_notebook'],x=-.72,y=.75,z=.26,yaw=.15);asset('binder_notebook',['binder_notebook_closed'],x=-.92,y=.75,z=-.18,yaw=1.4,tint=(.25,.30,.42));penset(.58,-.32)
+        mouse(.30,.20,.753);
+        with dyn('cay',-.78,.75,.02):tea(0,0,0)
+        phone(.62,-.16,.3);asset('binder_notebook',['binder_notebook'],x=-.72,y=.75,z=.26,yaw=.15);penset(.58,-.32)
+        with dyn('defter0',-.92,.75,-.18,1.4):pass
+       
         asset('desk_lamp_arm_01',x=.86,y=.70,z=-.26,sc=.78,yaw=2.4,tint=(.22,.22,.24));asset('office_notepads',['office_notepads_sticky_stack'],x=.52,y=.75,z=.22,yaw=.2);cyl(-.60,.75,-.20,.042,.006,'wood',tint=(.6,.5,.4))
-    with at(4.15,0,2.72,.22):meshchair()
-    with at(2.55,0,2.75,-PI/2-.25):taskchair((.16,.17,.19))
+    with dyn('koltuk',4.15,0,2.72,.22):meshchair()
+    with dyn('sandalye0',2.55,0,2.75,-PI/2-.25):taskchair((.16,.17,.19))
     with at(4.35,0,4.35):sofa(2.25,'leather',W3)
+    for k,(cc,bw) in enumerate(((1,.036),(12,.028),(24,.03))):
+        with dyn(f'kitap{k}',6.72,.49+[0,.036,.064][k],3.62,.12*k-PI/2):
+            with at(0,bw/2,0,0,rz=PI/2):
+                with at(0,-.11,0):book(bw,.225-.01*k,.155,cc)
     with at(5.86,0,4.35):
-        lathe([(0,.50),(.215,.50),(.222,.504),(.222,.516),(.215,.52),(0,.52)],'walnut',lm=1.2,seg=48);lathe([(0,0),(.15,0),(.152,.008),(.02,.014),(.011,.03),(.011,.50),(0,.50)],'black',tint=BK,lm=.5,seg=40);tea(-.05,.52,.03);asset('binder_notebook',['binder_notebook_closed'],x=.07,y=.52,z=-.06,yaw=.6,tint=(.35,.10,.09))
+        lathe([(0,.50),(.215,.50),(.222,.504),(.222,.516),(.215,.52),(0,.52)],'walnut',lm=1.2,seg=48);lathe([(0,0),(.15,0),(.152,.008),(.02,.014),(.011,.03),(.011,.50),(0,.50)],'black',tint=BK,lm=.5,seg=40)
+        with dyn('cay',-.07,.52,.06):tea(0,0,0)
+        with dyn('kitap1',.07,.52,-.05,.6):pass
     # TV ve dolap
     box(6.925,6.965,1.115,2.185,2.275,4.125,'black',bev=.006,tint=(.012,.012,.014),lm=.5);box(6.965,6.985,1.3,2.0,2.7,3.7,'black',bev=0,tint=BK,lm=.2)
     quad([(6.9245,1.125,2.285),(6.9245,1.125,4.115),(6.9245,2.175,4.115),(6.9245,2.175,2.285)],'scr_tv')
     for a in((1.13,1.14,2.32,4.08),(2.16,2.17,2.32,4.08),(1.14,2.16,2.32,2.33),(1.14,2.16,4.07,4.08)):box(6.966,6.974,*a,'ledcool',bev=0,lm=0)
     asset('modern_wooden_cabinet',x=6.76,z=3.2,yaw=-PI/2,sc=(.80,.72,.80),lm=1.);y=.49
-    asset('standing_picture_frame_01',x=6.74,y=y,z=2.55,yaw=PI-.2,sc=1.);asset('potted_plant_04',x=6.78,y=y,z=2.80,sc=.62);asset('ceramic_vase_03',x=6.78,y=y,z=3.95,sc=.62,tint=(.35,.33,.31))
-    for k,(cc,bw) in enumerate(((1,.036),(12,.028),(24,.03))):
-        with at(6.72,y+[0,.036,.064][k]+bw/2,3.62,.12*k-PI/2,rz=PI/2):book(bw,.225-.01*k,.155,cc)
+    asset('standing_picture_frame_01',x=6.74,y=y,z=2.55,yaw=PI-.2,sc=1.);
+    with dyn('saksi',6.78,y,2.80):asset('potted_plant_04',sc=.62)
+    with dyn('vazo',6.78,y,3.95):asset('ceramic_vase_03',sc=.62)
     plantbig(6.35,.62,'d',1.12,1.0);asset('ceramic_pot',x=5.72,z=.52,sc=.46,yaw=1,tint=(.8,.78,.74));asset('calathea_orbifolia_01',['calathea_orbifolia_01_a'],x=5.72,y=.13,z=.52,sc=1.25,yaw=1.2);cyl(5.72,.12,.52,.09,.03,'matte',tint=(.028,.018,.012),bev=0)
     asset('potted_plant_02',x=.50,z=5.45,sc=1.05,yaw=2)
-    lathe([(0,0),(.115,0),(.135,.30),(.130,.30),(.112,.012),(0,.012)],'steel',6.55,0,1.62,tint=(.12,.12,.13),lm=0)
+    with dyn('cop',6.55,0,1.62):lathe([(0,0),(.115,0),(.135,.30),(.130,.30),(.112,.012),(0,.012)],'steel',tint=(.12,.12,.13),lm=0)
+    with dyn('yastik0',4.98,.46,4.30):
+        with at(0,.02,0,0,rx=.30):cushion(.40,.38,.12,'fabric',r=.05,puff=(0,0,.05),wr=.004,cut=12,tint=(1.1,.24,.05),lm=0)
     with at(4.6,0,5.83):shelf(3.4,6,7,1)
     box(2.02,2.68,1.53,1.92,5.972,5.998,'black',bev=.004,tint=BK,lm=.3);quad([(2.66,1.55,5.971),(2.04,1.55,5.971),(2.04,1.90,5.971),(2.66,1.90,5.971)],'scr_campus')
 def partition():
@@ -351,9 +370,11 @@ def social():
     for i in range(4):
         x=-1.9 if i&1 else -3.5
         with at(x,0,3.62 if i&2 else 2.8,0 if i&2 else PI):desk(1.55,.80);deskset(i)
-        with at(x+(.12,-.1,.05,-.08)[i],0,4.35 if i&2 else 2.07,(0 if i&2 else PI)+(.0,.0,-.25,.5)[i]):taskchair([(.12,.125,.135),(.075,.10,.135),(.11,.115,.125),(.075,.10,.135)][i])
+        with dyn('sandalye'+'1212'[i],x+(.12,0,.0,-.08)[i],0,4.35 if i&2 else 2.07,(0 if i&2 else PI)+(.0,.0,.0,.5)[i]):taskchair([(.12,.125,.135),(.075,.10,.135)][i&1])
     box(-5.0,-3.0,.95,2.2,5.965,5.998,'steel',bev=.006,tint=(1.1,1.1,1.1),lm=.4);quad([(-3.03,.98,5.964),(-4.97,.98,5.964),(-4.97,2.17,5.964),(-3.03,2.17,5.964)],'scr_board',lm=.8);box(-4.5,-3.5,.925,.95,5.90,5.97,'steel',bev=.003,lm=.3)
     for k in range(4):lathe([(0,0),(.007,0),(.007,.11),(0,.12)],'gloss',-4.3+k*.16,.957,5.93,axis='x',tint=[(.02,.02,.02),(.6,.03,.03),(.03,.1,.5),(.03,.35,.1)][k],seg=14)
     with at(-6.2,0,5.8):shelf(1.2,3,99,1)
     plantbig(-.55,.62,'c',1.15,.85,2);asset('potted_plant_02',x=-6.45,z=.62,sc=1.2,yaw=.6)
-    lathe([(0,0),(.115,0),(.135,.30),(.130,.30),(.112,.012),(0,.012)],'steel',-.5,0,4.9,tint=(.12,.12,.13));outlet(-3.5,.28,.001,0);outlet(-3.6,.28,.001,0)
+    with dyn('cop',-.5,0,4.9):pass
+    with dyn('top',-5.7,0,4.9):asset('football',['football_inflated'])
+    outlet(-3.5,.28,.001,0);outlet(-3.6,.28,.001,0)
