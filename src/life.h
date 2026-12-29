@@ -47,9 +47,9 @@ static const char*GT[3][3]={{"dersin ortasında hizmeti anlatıyorduk, konuyu ya
  {"her gün Risale okuyormuş, takıldığı yerleri not almış. Sessiz ama çok dikkatli.","ders videolarını baştan sona dinlemiş. 'Ben ne iş yapabilirim' diye sordu, bardakları yıkadı.","Risale okumak istiyor, nereden başlayacağını sordu. İki arkadaşını da getirecek."}};
 static const char*TAGS[3]={"Çok mübarek","Lütfü","Gelecek vaad ediyor"};
 static int trayN=0,sohA=0,sohB=0,served=0,mekA=0,mekB=0,outA=0,ct=0,ctQ=0,ctInv=0;static bool cupOn[190],ctOn=false,ctDone=false,ctAsk=false;
-static int ilA=0,kaA=0,nmA=0,nmB=0,clA=0,emo[3],pkLv=-1;static int visI();static void visEnd();static void updVis(float);static void updGroups(float);static void info6();static void photoMsg(int,int,const char*,int,int);
+static int ilA=0,kaA=0,nmA=0,nmB=0,clA=0,emo[3],pkLv=-1;static int visI();static void visEnd();static void updVis(float);static void updGroups(float);static void info6();static void updChat(float);static bool chatReply(int,int);static void chatDay();static void photoMsg(int,int,const char*,int,int);
 static int day=1,lvl=0,evI=-1,evOld[4]={-1,-1,-1,-1},evOn=0,gty=0,vk=0,vkOn=-1,parkI=-1,nob=0,task=0,tf=0,audA,audB,yayA,yayB,cand=9;static bool won=false,sohOn=false,sohDone=false,trip=false,loaded=false,ses=false;
-static float tod=450,para=250000,evT=12,evW=0,vkT=0,parkT=0,shT=0,seatT=0,dayK=1;static V3 pkP;static int pkF,pkPose;static float pkY,pkS;
+static float para=250000,evT=12,evW=0,vkT=0,parkT=0,shT=0,seatT=0,dayK=1;static V3 pkP;static int pkF,pkPose;static float pkY,pkS;
 static char fb[700];static int fn_;static void fs0(){fn_=0;fb[0]=0;}static void fs(const char*s){while(*s&&fn_<698)fb[fn_++]=*s++;fb[fn_]=0;}
 static void fnum(int v){if(v<0){fs("-");v=-v;}char t[16];int n=0,k=0;do{if(k&&k%3==0)t[n++]='.';t[n++]='0'+v%10;v/=10;k++;}while(v);char o[2]={0,0};while(n){o[0]=t[--n];fs(o);}}
 static const char*rnm(){static const u8 a[]={0,1,6,7,8,9,10,11,12,13,14,15,16,17,18,19};static int l=-1;int r;do r=(int)(rf()*16)%16;while(r==l);l=r;return ppl[a[r]].name;}
@@ -65,8 +65,8 @@ static void crowd(bool on,int lim=99){for(int i=audA;i<audB;i++){ppl[i].on=on&&i
 static void circle2(bool on){for(int i=mekA;i<mekB;i++)ppl[i].on=on;}
 static int circ(){int d=(day-1)%7;return d==0||d==4?1:d==2?2:0;}
 static void namSet(bool on);static void critReset();
-static void startDay(){tod=450;vk=0;vkOn=-1;evOn=0;evT=10;sohOn=sohDone=ses=false;trip=false;visEnd();critReset();if(pkLv>=0){pkBack(pkLv);pkLv=-1;}task=0;ctOn=ctDone=ctAsk=false;ctInv=0;circle2(false);crowd(false);fromPark();pages=0;phase=-1;uiVakit("");for(int g=0;g<6;g++)uiReplyClear(g);uiObj("Masana geç, sabah okumasını yap (20 sayfa)");uiClock(day,(int)tod);stats();}
-static void afterRead(){pT=0;if(day==1){phase=0;uiObj("Tableti aç, Ana Grup'a düşecek malumatı bekle");return;}
+static void startDay(){tod=450;vk=0;vkOn=-1;evOn=0;evT=10;sohOn=sohDone=ses=false;trip=false;visEnd();critReset();chatDay();if(pkLv>=0){pkBack(pkLv);pkLv=-1;}task=0;ctOn=ctDone=ctAsk=false;ctInv=0;circle2(false);crowd(false);fromPark();pages=0;phase=-1;uiVakit("");for(int g=0;g<10;g++)uiReplyClear(g);uiObj("Masana geç, sabah okumasını yap (20 sayfa)");uiClock(day,(int)tod);stats();}
+static void afterRead(){pT=0;uiMsg(6,ppl[12].name,(day&1)?"[p|Bugün okuma|20 sayfa yaptım:6|Yapacağım:2]\n@herkes":"[p|Bugün okuma|20 sayfa yaptım:5|Yapacağım:1]\n@herkes",0);if(day==1){phase=0;uiObj("Tableti aç, Ana Grup'a düşecek malumatı bekle");return;}
   if(day%7==0){phase=200;sys("Pazar","Bugün pazar. Vakıflarla aramızda yaylaya çıkıyor muyuz?");uiChoice(40,"Çıkıyoruz, minibüsü hazırlayın");uiChoice(41,"Bugün binada kalalım");uiEnd();return;}
   phase=100;ct=circ();uiObj(ct==1?"Bu akşam 21.00'de 4. katta müzakere var":ct==2?"Bu akşam 21.00'de İletişim salonunda mektup okuma var":day%7==6?"Bugün cumartesi: 20.00'de 4. katta sohbet var":"İşler açıldı: malumatları takip et, katları dolaş");}
 static void endDay(){float inc=14000+st[3]*16000+subs/1e6f*1500,out=17000+lvl*1200;para+=inc-out;if(para<0)para=0;st[1]=Clamp(st[1]*.90f-.02f,0,1);st[0]=Clamp(st[0]*.90f-.01f,0,1);st[3]=Clamp(st[3]*.92f-.01f,0,1);fromPark();crowd(false);
@@ -80,7 +80,8 @@ EX void upgrade(){float c=60000.f*(lvl+1);if(lvl>=8)return;if(para<c){uiToast("B
 EX void joinVakit(){if(vkOn<0||pf==7||eleT>0||talking!=-1||rideT>=0||namT>0)return;vkOn=-1;uiVakit("");tod+=12;bump(0,.012f);bump(1,.02f);if(camMode)camMode=0;namT=5;namSet(true);}
 static bool namSv[190];static void namSet(bool on){for(int i=audA;i<audB;i++){if(on){namSv[i]=ppl[i].on;ppl[i].on=false;}else ppl[i].on=namSv[i];}for(int i=nmA;i<nmB;i++)ppl[i].on=on;}
 static int sndr(int g){int a[]={6,0,8,ilA,13,kaA};return a[g];}
-static void launch(){evOn=0;evW=0;float r=rf();
+static void chatYield();
+static void launch(){chatYield();evOn=0;evW=0;float r=rf();
   if(day%7==6&&!ses&&tod>840){ses=true;evI=1;evOn=1;uiMsg(G_IC,ppl[13].name,"Abi akşamki sohbet için 4. kattaki ses sistemi cızırdıyor.",0);}
   else if(r>.80f){evOn=6;evW=20;info6();}
   else if(r<.17f){evOn=2;gty=(int)(rf()*3)%3;guest=(int)(rf()*10)%10;fs0();fs("Abi bir misafir var, ");fs(GN[guest]);fs(": ");fs(GT[gty][(int)(rf()*3)%3]);fs(" Nasıl yazalım?");{static const u8 gp[3]={2,3,4};photoMsg(G_IKA,seatIka,fb,gp[guest%3],-1);}for(int i=0;i<3;i++)uiReply(G_IKA,i,TAGS[i]);}
@@ -90,7 +91,7 @@ static void launch(){evOn=0;evW=0;float r=rf();
   snd(0,.7f,0);uiObj(evOn==6?"Ana Grup'a fotoğraflı malumat geldi":"Yeni malumat var: tabletten cevap ver");}
 static void evDone(){evOn=0;evT=26+rf()*22;uiObj(sohOn&&!sohDone?"Cumartesi sohbeti başladı: asansörle 4. kata gel":"Katları dolaş, malumatları takip et");}
 static void emoAns(int g,int c);
-static bool lifeReply(int g,int c){if(phase!=100||!evOn)return false;
+static bool lifeReply(int g,int c){if(chatReply(g,c))return true;if(phase!=100||!evOn)return false;
   if(evOn==1&&EV[evI].g==g){const Ev&e=EV[evI];uiReplyClear(g);uiMsg(g,"Ofis 1",fmt(e.o[c]),1);uiMsg(g,ppl[sndr(g)].name,fmt(e.r[c]),0);bump(0,e.e[c][0]*.01f);bump(1,e.e[c][1]*.01f);money(e.e[c][2]);bump(3,e.e[c][3]*.01f);subs+=e.e[c][4]*100;evDone();return true;}
   if(evOn==2&&g==G_IKA){uiReplyClear(g);uiMsg(g,"Ofis 1",TAGS[c],1);uiTag(GN[guest],TAGS[c]);static const char*ok[3]={"Aynen abi, çok mübarek.","Lütfü bu ya, tamam abi.","Derslere yazıyorum abi, sahip çıkacağız."};if(c==gty){bump(1,.02f);bump(3,.01f);uiMsg(g,ppl[seatIka].name,ok[c],0);}else{bump(1,-.01f);uiMsg(g,ppl[seatIka].name,"Emin misin abi? Bana öyle gelmedi ama yazıyorum.",0);}evDone();return true;}
   if(evOn==3&&g==G_ANA){uiReplyClear(g);static const char*r[]={"Otopark cezası. Bitirmeden Hayalhanem'e girmeyecek.","Bir gün daha süre verin.","Bana gelsin, önce bir konuşalım."};uiMsg(g,"Ofis 1",r[c],1);if(c==0){toPark(cand);uiTag(ppl[cand].name,"Otoparkta");bump(1,.03f);bump(0,-.015f);uiMsg(g,ppl[smLead].name,"Tamam abi, defterini alıp karşıdaki otoparka gitti.",0);}else if(c==1){uiTag(ppl[cand].name,"Son şans");bump(0,.015f);bump(1,-.015f);uiMsg(g,ppl[smLead].name,"Söyledim abi, son şansı.",0);}else{uiTag(ppl[cand].name,"Görüşüldü");bump(0,.03f);uiMsg(g,ppl[smLead].name,"İyi geldi abi, akşama yapacağım diyor.",0);}evDone();return true;}
@@ -139,7 +140,7 @@ static void updLife(float dt){
   if(vkOn>=0&&(vkT-=dt)<=0){vkOn=-1;uiVakit("");}
   if(vk<4&&tod>=vt[vk]){if(!trip&&phase!=300){vkOn=vk;vkT=40;uiVakit(vn_[vk]);snd(0,.4f,0);}vk++;}
   if(pf==6)for(int i=outA+2;i<outA+5;i++){Person&q=ppl[i];if(q.pose!=WALK&&i!=talking){float z=5.2f-((i-outA)&1)*.8f;bool rt=q.p.x<0;V3 p[]={{rt?14.f-(i-outA)*.9f:-13.f-(i-outA)*.9f,-120,rt?z-2.6f:z}};if(rt)p[0].z=q.p.z=z-2.6f;else p[0].z=q.p.z=z-2.6f;go(q,p,1,STAND,0);}}
-  updVis(dt);if(phase>=100)updGroups(dt);if(pkLv>=0&&ppl[pkLv].pose!=WALK){pkBack(pkLv);pkLv=-1;}
+  updVis(dt);if(phase!=300){updGroups(dt);updChat(dt);}if(pkLv>=0&&ppl[pkLv].pose!=WALK){pkBack(pkLv);pkLv=-1;}
   if(parkI>=0&&ppl[parkI].pose==SIT){parkT+=dt;if(parkT>75&&talking!=parkI){int i=parkI;fromPark(true);uiTag(ppl[i].name,"Ödevini bitirdi");uiMsg(G_ANA,ppl[i].name,"Abi ödevi bitirdim, otoparktan çıktım. Hakkını helal et, bir daha aksatmam.",0);snd(0,.7f,0);}}
   if(phase==100){
     if(evOn){evW+=dt;if(evW>75){int g=evOn==1?EV[evI].g:evOn==2?G_IKA:G_ANA;if(evOn==4)ctInv=1;uiReplyClear(g);if(evOn!=6){uiMsg(g,ppl[0].name,"Abi cevap gelmeyince biz idare ettik.",0);bump(1,-.02f);}evDone();}}
@@ -166,6 +167,7 @@ static bool lifeTalk(int i){Person&q=ppl[i];if(visTalk(i))return true;if((i==lea
   uiSay(q.name,t);uiChoice(32,"Allah razı olsun");uiEnd();return true;}
 #include "talk.h"
 #include "life2.h"
+#include "chat.h"
 static void populate(){
   ppl[10].fl=2;ppl[10].p={23.37f,-40,3.25f};ppl[10].yaw=1.5708f;add(2,23.37f,1.5f,1.5708f,TYPE,.50f);add(2,23.37f,5.0f,1.5708f,TYPE,.50f);
   add(3,3.0f,3.62f,0,STAND);add(3,5.75f,3.6f,1.9f,STAND);add(3,-3.6f,2.9f,-1.5708f,SIT,.45f);ppl[13].shirt=ppl[14].shirt={.035f,.037f,.042f};ppl[13].cap=ppl[14].cap=1;ppl[13].vest=ppl[14].vest=0;
@@ -184,6 +186,7 @@ static void populate(){
   mekA=nP;for(int i=0;i<4;i++)add(0,3.9f+i*1.7f,16.35f,0,SIT,.43f);for(int r=0;r<3;r++)for(int i=0;i<5;i++)if(r*5+i!=11)add(0,3.9f+i*1.15f+(r&1)*.4f,14.3f-r*.9f,3.14159f+(hash2(i,r+90)-.5f)*.5f,FLOOR);mekB=nP;circle2(false);
   outA=nP;add(6,-4.6f,4.6f,1.4f,STAND);add(6,-3.7f,4.8f,-1.4f,STAND);for(int i=0;i<3;i++)add(6,-12.f-i*.9f,5.2f-(i&1)*.8f,1.57f,STAND);add(6,5.4f,41.0f,-.6f,STAND);add(6,6.3f,40.4f,-1.6f,STAND);for(int i=outA;i<nP;i++){ppl[i].vest=(i-outA)%2?0:2;ppl[i].cap|=1;}
   nmA=nP;add(2,2.6f,12.7f,3.14159f,NAMAZ);for(int r=0;r<2;r++)for(int i=0;i<8;i++)add(2,-.1f+i*.76f,11.35f-r*1.25f,3.14159f,NAMAZ);nmB=nP;for(int i=nmA;i<nmB;i++)ppl[i].on=false;crowd(false);
-  int tl[6]={6,8,ilA,13,kaA,10};for(int i=0;i<6;i++){TL_[i]=tl[i];uiTeam(i,TN[i],ppl[tl[i]].name);}int gm[6][5]={{0,6,8,ilA,13},{6,0,1,7,-1},{8,9,10,11,12},{ilA,ilA+1,ilA+2,ilA+3,-1},{13,14,15,16,17},{kaA,kaA+1,kaA+2,18,19}};for(int g=0;g<6;g++){for(int i=0;i<5;i++){GM[g][i]=gm[g][i];uiAsk(g,0,i,ASKQ[g][i]);uiAsk(g,1,i,gm[g][i]<0?"":ppl[gm[g][i]].name);}}for(int i=0;i<4;i++){uiAsk(-1,2,i,CRT[i]);uiAsk(-1,3,i,PT[i]);}}
+  int tl[6]={6,8,ilA,13,kaA,10};for(int i=0;i<6;i++){TL_[i]=tl[i];uiTeam(i,TN[i],ppl[tl[i]].name);}int gm[10][5]={{0,6,8,ilA,13},{6,0,1,7,-1},{8,9,10,11,12},{ilA,ilA+1,ilA+2,ilA+3,-1},{13,14,15,16,17},{kaA,kaA+1,kaA+2,18,19},{12,8,9,0,14},{11,10,9,8,-1},{9,12,11,10,8},{1,kaA+1,18,7,16}};for(int g=0;g<10;g++){for(int i=0;i<5;i++){GM[g][i]=gm[g][i];uiAsk(g,0,i,ASKQ[g][i]);uiAsk(g,1,i,gm[g][i]<0?"":ppl[gm[g][i]].name);}}for(int i=0;i<4;i++){uiAsk(-1,2,i,CRT[i]);uiAsk(-1,3,i,PT[i]);}}
+static void chatYield(){if(scP>=0){uiReplyClear(scP);scP=-1;}}
 static void critReset(){crit=0;silent=-1;nPe=0;}
 static void emoAns(int g,int c){uiMsg(g,"Ofis 1",EMO[emo[c]],1);later(2.2f,g,sndr(0),EMA[pick(14,5)],0);}

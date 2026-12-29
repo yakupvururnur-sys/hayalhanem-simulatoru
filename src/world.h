@@ -46,7 +46,7 @@ struct Hinge{V3 h;float w,hh,d,yaw,ang;V3 col;u8 fl,mat,block,kind,ins;float t,t
 struct It{V3 p;float yaw;u8 fl,kind;short a;};static It its[700];static int nIt=0;
 static void reg(int kind,V3 p,float yaw=0,int a=-1){if(nIt<700)its[nIt++]={p,yaw,rooms[curRoom].floor,(u8)kind,(short)a};}
 // menteşe (x,z), panel yönü yaw: (cos,sin)
-static int hinge(int kind,float x,float y,float z,float w,float hh,float d,float yaw,float ang,V3 c,int mat,bool block,float cx,float cz){if(nHg>=140)return 0;hg[nHg]={{x,FY+y,z},w,hh,d,yaw,ang,c,rooms[curRoom].floor,(u8)mat,block,(u8)kind,0,0,0};reg(kind,{cx,FY+Clamp(y+hh*.5f,.4f,1.4f),cz},0,nHg);return nHg++;}
+static int hinge(int kind,float x,float y,float z,float w,float hh,float d,float yaw,float ang,V3 c,int mat,bool block,float cx,float cz){if(nHg>=140)return 0;hg[nHg]={{x,FY+y,z},w,hh,d,yaw,ang,c,rooms[curRoom].floor,(u8)mat,block,(u8)kind,0,0,0};if(kind!=K_DOOR)reg(kind,{cx,FY+Clamp(y+hh*.5f,.4f,1.4f),cz},0,nHg);return nHg++;}
 struct Place{float x,z;int r;};
 static V3 at(Place p,float lx,float y,float lz){float x,z;switch(p.r&3){case 0:x=lx;z=lz;break;case 1:x=-lz;z=lx;break;case 2:x=-lx;z=-lz;break;default:x=lz;z=-lx;}return{p.x+x,FY+y,p.z+z};}
 // merkez lx,lz; alt kenar y
