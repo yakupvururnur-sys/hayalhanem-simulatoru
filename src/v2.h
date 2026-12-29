@@ -1,6 +1,6 @@
 #pragma once
 // V2 çizicisi: Blender'da kurulup ışığı işlenmiş odalar. Veriyi kabuk yükler (oda.bin), burada yalnız gölgelendirici ve geçişler var.
-extern "C"{int v2ready();void v2draw(int prog,int pass);void v2sky(int prog,int on);}
+extern "C"{void v2man(int prog,int ch,int lod,int z,float r,float g,float b,float w);int v2ready();void v2draw(int prog,int pass);void v2sky(int prog,int on);}
 static const char*VS_V=HDR R"(layout(location=0)in vec3 aP;layout(location=1)in vec4 aN;layout(location=2)in vec4 aT;layout(location=3)in vec2 aU;layout(location=4)in vec2 aL;layout(location=5)in vec4 aC;layout(location=6)in vec4 aD;layout(location=7)in vec4 aA;
 uniform mat4 uVP;uniform vec4 uMd[3];out vec3 P,N,C;out vec4 T,D;out vec2 U,L;out vec3 A;void main(){vec4 q=vec4(aP,1);P=vec3(dot(uMd[0],q),dot(uMd[1],q),dot(uMd[2],q));mat3 R=transpose(mat3(uMd[0].xyz,uMd[1].xyz,uMd[2].xyz));N=R*aN.xyz;T=vec4(R*aT.xyz,aT.w);U=vec2(aU.x,1.-aU.y);L=vec2(aL.x,1.-aL.y);C=aC.rgb*aC.rgb*2.;D=aD;A=aA.rgb;gl_Position=uVP*vec4(P,1.);})";
 static const char*FS_V=R"(in vec3 P,N,C;in vec4 T,D;in vec2 U,L;in vec3 A;uniform sampler2D uAl,uNm,uDM,uLp,uSu,uTV;uniform vec4 uMt,uMc;uniform ivec4 uFg;uniform float uPS;out vec4 O;
@@ -23,4 +23,4 @@ void main(){vec4 t=uFg.x>0?texture(uAl,U):vec4(1);if((uFg.w&1)>0&&t.a<.42)discar
  {vec3 h=normalize(uSun+v);float nh=max(dot(n,h),0.),aa=max(ro*ro,.02),a2=aa*aa,dd=nh*nh*(a2-1.)+1.;float D0=a2/(3.1416*dd*dd);c+=F0*min(D0,40.)*SC*sv*3.1416*step(.001,g1)*.25/max(.25,nv+g1)*g1/g0*(1.-.6*ro);}
  c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.86);float gl=0.;if(uMt.w>0.){if((uFg.w&8)>0){c=al*uMt.w*K*mix(.02,1.,uLamp);gl=.45*uLamp;}else c+=al*uMt.w*.75/uExp*1.25;}
  O=fin(c,gl);})";
-static Prog pV;static int uPSl;static bool v2init=true;
+static Prog pV,pN;static int zN,zNv,zNb;static int uPSl;static bool v2init=true;

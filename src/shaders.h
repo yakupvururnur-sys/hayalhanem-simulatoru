@@ -113,3 +113,18 @@ static const char*VS_B=HDR "layout(location=0)in vec3 aP;layout(location=1)in ve
 static const char*FS_B=HDR "in vec3 Q;out vec4 O;void main(){float d=length(Q.xy);O=vec4(0,0,0,Q.z*pow(max(1.-d,0.),1.6));}";
 static const char*FS_BL=HDR "in vec2 V;uniform sampler2D uT;uniform vec4 uD;out vec4 O;void main(){if(uD.z>.5){vec3 s=vec3(0);for(int i=0;i<4;i++){vec4 t=texture(uT,V+uD.xy*vec2(i&1,i>>1)*2.-uD.xy);float l=max(t.r,max(t.g,t.b));s+=t.rgb*max(t.a,smoothstep(.86,1.,l)*.55);}O=vec4(s*.25,1);return;}vec3 s=texture(uT,V).rgb*.227;s+=(texture(uT,V+uD.xy*1.385).rgb+texture(uT,V-uD.xy*1.385).rgb)*.316;s+=(texture(uT,V+uD.xy*3.231).rgb+texture(uT,V-uD.xy*3.231).rgb)*.0703;O=vec4(s,1);}";
 static const char*FS_C=HDR "in vec2 V;uniform sampler2D uT,uT2;uniform vec4 uD;out vec4 O;void main(){vec3 c=texture(uT,V).rgb;vec3 b=texture(uT2,V).rgb;c=1.-(1.-c)*(1.-b*.45);vec2 p=V-.5;c*=1.-dot(p,p)*.42;if(uD.x>.5){float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,.45)*vec3(.92,1.02,.98);c*=.94+.06*sin(V.y*uD.y*1.6);}else{c=mix(c,c*c*(3.-2.*c),.22);}O=vec4(c,1);}";
+
+#ifdef V2
+// MakeHuman ağı: 4 kemikli deri
+static const char*VS_N=HDR R"(layout(location=0)in vec3 aP;layout(location=1)in vec4 aN;layout(location=2)in vec2 aU;layout(location=3)in vec4 aB;layout(location=4)in vec4 aW;
+uniform mat4 uVP;uniform vec4 uB[39];out vec3 P,N;out vec2 U;flat out float M;
+void main(){vec4 a=vec4(0),c=a,d=a;for(int i=0;i<4;i++){int b=int(aB[i]+.5)*3;a+=uB[b]*aW[i];c+=uB[b+1]*aW[i];d+=uB[b+2]*aW[i];}vec4 p=vec4(aP,1.);P=vec3(dot(a,p),dot(c,p),dot(d,p));N=vec3(dot(a.xyz,aN.xyz),dot(c.xyz,aN.xyz),dot(d.xyz,aN.xyz));U=vec2(aU.x,1.-aU.y);M=aN.w;gl_Position=uVP*vec4(P,1.);})";
+static const char*FS_N=R"(in vec3 P,N;in vec2 U;flat in float M;uniform sampler2D uAl,uNm;uniform vec4 uTint;out vec4 O;
+void main(){vec4 t=texture(uAl,U);float m=M*127.;bool hair=m>45.&&m<75.,eye=m>75.,cl=m>15.&&m<45.;if(hair&&t.a<.42)discard;
+ vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;vec3 al=pow(t.rgb,vec3(2.2));float ro=.70,f0=.022;
+ if(cl){ro=.95;f0=.010;if(t.a<.75&&uTint.w>0.){float l=dot(al,vec3(.3333))/uTint.w;al=uTint.rgb*clamp(l,.15,2.2);}
+  vec3 q=texture(uNm,vec2(U.x*2.,U.y)).xyz*2.-1.;vec3 dx=dFdx(P),dy=dFdy(P);vec2 ux=dFdx(U),uy=dFdy(U);vec3 tt=dx*uy.y-dy*ux.y,b=dy*ux.x-dx*uy.x;float s=max(dot(tt,tt),dot(b,b));if(s>1e-16){s=1./sqrt(s);float g=sign(ux.x*uy.y-uy.x*ux.y);n=normalize(n*max(q.z,.3)+(tt*q.x-b*q.y)*s*g*.9);}}
+ else if(hair){ro=.85;f0=.018;}else if(eye){ro=.10;f0=.04;}else if(U.x<.66&&U.y>.69){ro=.45;f0=.04;}
+ vec3 irr=probe(P,n);if(!cl&&!hair&&!eye)irr=mix(irr,probe(P,normalize(n+uSun*.4))*vec3(1.12,.96,.9),.45);
+ O=fin(lit(P,n,al,irr,ro,f0,0.),0.);})";
+#endif

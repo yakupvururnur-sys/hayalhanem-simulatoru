@@ -269,7 +269,11 @@ static void pose(Person&q){float t=gT+q.ph;V3 r[13]={};float br=jsin(t*1.5f)*.01
   {int i=(int)(&q-ppl);if(i>=0&&i<MAXP){V3 l=leanOf(i);if(l.x||l.z)base=tr(q.p)*rz(-l.x)*rx(l.z)*ry(q.yaw)*sc(q.h,q.h,q.h);}}
 #endif
   if(ps==SIT||ps==TYPE)root.y=(q.seat+.085f)/q.h-.95f;
-  for(int i=0;i<13;i++){M l=(PAR[i]<0?tr(J[i]+root):tr(J[i]-J[PAR[i]]))*rz(r[i].z)*ry(r[i].y)*rx(r[i].x);g[i]=PAR[i]<0?base*l:g[PAR[i]]*l;M s=g[i]*tr(J[i]*-1);for(int k=0;k<12;k++)q.B[i*12+k]=s.m[k];}}
+  for(int i=0;i<13;i++){M l=(PAR[i]<0?tr(J[i]+root):tr(J[i]-J[PAR[i]]))*rz(r[i].z)*ry(r[i].y)*rx(r[i].x);
+#ifdef V2
+    if(i==FL_||i==FR_)l=l*ry((i==FL_?1:-1)*(ps==TYPE?.95f:ps==STAND||ps==WALK?0.f:.35f));
+#endif
+    g[i]=PAR[i]<0?base*l:g[PAR[i]]*l;M s=g[i]*tr(J[i]*-1);for(int k=0;k<12;k++)q.B[i*12+k]=s.m[k];}}
 static void go(Person&q,const V3*p,int n,int endPose,float endYaw){q.np=n;q.ip=0;for(int i=0;i<n;i++)q.path[i]=p[i];q.pose=WALK;q.endPose=endPose;q.endYaw=endYaw;}
 static float adiff(float a,float b){float d=a-b;while(d>3.14159f)d-=6.28318f;while(d<-3.14159f)d+=6.28318f;return d;}
 // ---- oyuncu ve durum ----
@@ -464,13 +468,27 @@ struct CamM{M4 vp;V3 r,u,f;float tx,ty;};
 static CamM camOf(const Cam&c){M m=ry(c.yaw)*rx(c.pitch);CamM o;o.r={m.m[0],m.m[4],m.m[8]};o.u={m.m[1],m.m[5],m.m[9]};o.f={-m.m[2],-m.m[6],-m.m[10]};o.vp=mul(persp(c.fov,c.as,.06f,180),viewOf(c.e,o.r,o.u,o.f));o.ty=jsin(c.fov/2)/jcos(c.fov/2);o.tx=o.ty*c.as;return o;}
 static M4 sunM(int fl,V3 at={7,0,5}){V3 f=SD*-1;V3 r=norm(cross(f,V3{0,1,0})),u=cross(r,f);V3 c={at.x,FYof(fl)+1.5f,at.z};float h=15,d=40;if(fl==7){c={1,-139,1};h=17;d=45;}if(fl==6){c={V2ON&&(at.x<-20||at.x>60)?at.x:Clamp(at.x,-14,14),V2ON&&at.x>380?at.y:-117.f,at.z>24?34.f:at.z+4};h=26;d=80;}{float px=2*h/2048;float a=dot(c,r),b=dot(c,u);c=c+r*((int)(a/px)*px-a)+u*((int)(b/px)*px-b);}M4 v=viewOf(c,r,u,f);M4 o={{1/h,0,0,0,0,1/h,0,0,0,0,-1/d,0,0,0,0,1}};return mul(o,v);}
 static void drawInst(int fl,int prog){for(int s=0;s<(prog?SBOX:NSH);s++){int n=nin[s][fl];if(!n)continue;bool two=s==LEAF||s==TUFT||s==PINE||s==BISC;if(two)glDis(CULL);glBindVao(shp[s].vao);glBind(AB,shp[s].ib);glData(AB,ins[s][fl],n*sizeof(Inst),DYN);glDrawI(TRI,shp[s].n,n);if(two)glEn(CULL);}(void)prog;}
-static void drawPeople(int fl,bool z,V3 eye,V3 fw){glBindVao(vaoH);for(int i=0;i<nP;i++){Person&q=ppl[i];if(!q.on||q.fl!=fl)continue;V3 dd=q.p+V3{0,1,0}-eye;float ds=len(dd);if(!z&&dot(dd,fw)<-1.2f)continue;int lod=z?(ds<4?1:2):ds<2.6f?0:ds<6.5f?1:2;glU4v(z?zHb:pH.B,q.B,39);if(!z){float pal[18]={q.skin.x,q.skin.y,q.skin.z,q.shirt.x,q.shirt.y,q.shirt.z,q.pants.x,q.pants.y,q.pants.z,fl>=6&&i%3?.70f:.03f,fl>=6&&i%3?.70f:.03f,fl>=6&&i%3?.68f:.034f,q.hair.x,q.hair.y,q.hair.z,.07f,.035f,.018f};glU3v(pH.Pal,pal,6);glU4(pH.Tr,q.beard,q.cap,q.vest,q.vestc);float b=gT*.27f+q.ph;b-=(int)b;glU1f(pH.Blink,b<.035f?1:0);}glDrawE(TRI,lodI[lod+1]-lodI[lod],U32T,lodI[lod]*4);}}
+
+#ifdef V2
+static float lumC(V3 c){return c.x*.3f+c.y*.6f+c.z*.1f;}
+static void manOf(Person&q,int i,int&ch,V3&c,bool&f){static const u8 A[14]={1,0,2,6,3,7,1,4,0,6,2,3,7,1};static const V3 T[8]={{.035f,.037f,.042f},{.05f,.09f,.17f},{.42f,.40f,.36f},{.10f,.12f,.10f},{.22f,.045f,.04f},{.13f,.14f,.16f},{.035f,.037f,.042f},{.05f,.13f,.10f}};static const u8 S[4]={1,0,6,7};bool ex=evPer(i);ch=A[(i*5+i/7)%14];if(ex)ch=S[(i*3+i/5)%4];if(q.vest==1&&!ex)ch=i%3?3:4;if(lumC(q.hair)>.16f&&!ex)ch=5;float l=lumC(q.shirt);bool pl_=ch<2||ch>5;f=pl_||l>.09f;c=q.shirt;if(!ex&&pl_&&l<.09f)c=T[(i*7+i/3)%8];if(i<0){ch=1;f=true;c=me.shirt;}}
+static void drawMan(Person&q,int i,int lod,bool z){int ch;V3 c;bool f;manOf(q,i,ch,c,f);glU4v(z?zNb:pN.B,q.B,39);v2man(z?zN:pN.p,ch,lod,z,c.x,c.y,c.z,f?1.f:0.f);}
+#endif
+static void drawPeople(int fl,bool z,V3 eye,V3 fw){glBindVao(vaoH);for(int i=0;i<nP;i++){Person&q=ppl[i];if(!q.on||q.fl!=fl)continue;V3 dd=q.p+V3{0,1,0}-eye;float ds=len(dd);if(!z&&dot(dd,fw)<-1.2f)continue;int lod=z?(ds<4?1:2):ds<2.6f?0:ds<6.5f?1:2;
+#ifdef V2
+  if(v2ready()){if(ds>60)continue;drawMan(q,i,z?(ds<4?1:2):ds<2.8f?0:ds<9?1:2,z);continue;}
+#endif
+ glU4v(z?zHb:pH.B,q.B,39);if(!z){float pal[18]={q.skin.x,q.skin.y,q.skin.z,q.shirt.x,q.shirt.y,q.shirt.z,q.pants.x,q.pants.y,q.pants.z,fl>=6&&i%3?.70f:.03f,fl>=6&&i%3?.70f:.03f,fl>=6&&i%3?.68f:.034f,q.hair.x,q.hair.y,q.hair.z,.07f,.035f,.018f};glU3v(pH.Pal,pal,6);glU4(pH.Tr,q.beard,q.cap,q.vest,q.vestc);float b=gT*.27f+q.ph;b-=(int)b;glU1f(pH.Blink,b<.035f?1:0);}glDrawE(TRI,lodI[lod+1]-lodI[lod],U32T,lodI[lod]*4);}}
 static void shadowPass(int fl,V3 eye,int slot=0){
 #ifdef V2
   static float key=0;(void)key;
 #endif
  SM[fl]=sunM(fl,eye);glFbo(shFbo[slot]);glDis(CULL);glView(0,0,SHS,SHS);glColMask(0);glMask(1);glClr(0x100);glEn(DEPTH);glEn(POLY);glPoly(1.5f,3);glUse(zW);glM4(zWv,SM[fl].m);glBindVao(vaoW);SM[fl]=SM[fl];if(fl!=7&&slot!=3)glDraw(TRI,roomFirst[R0[fl]],roomFirst[R0[fl+1]]-roomFirst[R0[fl]]);
-  glUse(zI);glM4(zIv,SM[fl].m);if(slot!=3)drawInst(fl,zI);glUse(zH);glM4(zHv,SM[fl].m);drawPeople(fl,true,eye,{0,0,0});
+  glUse(zI);glM4(zIv,SM[fl].m);if(slot!=3)drawInst(fl,zI);glUse(zH);glM4(zHv,SM[fl].m);
+#ifdef V2
+  if(v2ready()){glUse(zN);glM4(zNv,SM[fl].m);}
+#endif
+  drawPeople(fl,true,eye,{0,0,0});
 #ifdef V2
   if(v2ready()&&(slot==0||slot==3)){glUse(zV);glM4(zVv,SM[fl].m);if(fl==6&&slot==0&&eye.x<-200){v2area(zV,1);v2draw(zV,2);}drawPlay(fl,zV,2,eye,{0,0,1});}
 #endif
@@ -498,9 +516,13 @@ static void world(const Cam&c,int fl,float cube,int slot=0,int flags=0){CamM m=c
   auto v2=[&](int pass){if(!v2ready()||(slot&&fl&&fl!=6))return;glTex(1,T2,shTex[slot?slot:3]);glTex(5,T2,slot==1?glAtlas():glTvTex());setP(pV,c,m,fl,cube,er);glU1f(uPSl,slot==0&&(fl==0||fl==6)?1:0);if(fl==0||(fl==6&&c.e.x<-150)){v2area(pV.p,fl==6);v2draw(pV.p,pass);}glTex(1,T2,shTex[slot]);drawPlay(fl,pV.p,pass,c.e,m.f);if(slot==0&&!pass)forkMe(pV.p,0);glTex(1,T2,shTex[slot]);};v2(0);
 #endif
   setP(pI,c,m,fl,cube,er);drawInst(fl,0);
-  if(cube<.5f){setP(pH,c,m,fl,cube,er);drawPeople(fl,false,c.e,m.f);
+  if(cube<.5f){setP(
 #ifdef V2
-    if(meOn&&slot==0&&fl==pf){glBindVao(vaoH);glU4v(pH.B,me.B,39);float pal[18]={me.skin.x,me.skin.y,me.skin.z,me.shirt.x,me.shirt.y,me.shirt.z,me.pants.x,me.pants.y,me.pants.z,.03f,.03f,.034f,me.hair.x,me.hair.y,me.hair.z,.07f,.035f,.018f};glU3v(pH.Pal,pal,6);glU4(pH.Tr,0,0,0,0);glU1f(pH.Blink,0);glDrawE(TRI,lodI[1]-lodI[0],U32T,lodI[0]*4);}
+  v2ready()?pN:
+#endif
+  pH,c,m,fl,cube,er);drawPeople(fl,false,c.e,m.f);
+#ifdef V2
+    if(meOn&&slot==0&&fl==pf&&v2ready())drawMan(me,-1,0,false);else if(meOn&&slot==0&&fl==pf){glBindVao(vaoH);glU4v(pH.B,me.B,39);float pal[18]={me.skin.x,me.skin.y,me.skin.z,me.shirt.x,me.shirt.y,me.shirt.z,me.pants.x,me.pants.y,me.pants.z,.03f,.03f,.034f,me.hair.x,me.hair.y,me.hair.z,.07f,.035f,.018f};glU3v(pH.Pal,pal,6);glU4(pH.Tr,0,0,0,0);glU1f(pH.Blink,0);glDrawE(TRI,lodI[1]-lodI[0],U32T,lodI[0]*4);}
 #endif
   }
   setP(pS,c,m,fl,cube,er);V3 a=m.r*m.tx,b=m.u*m.ty;glU3(pS.F,m.f.x,m.f.y,m.f.z);glU3(pS.R,a.x,a.y,a.z);glU3(pS.U,b.x,b.y,b.z);
@@ -527,6 +549,10 @@ EX void init(){
   vaoG=glVao();glBindVao(vaoG);vbG=glBuf();glBind(AB,vbG);glAttr(0,3,FLT,0,12,0,0);
   vaoB=glVao();glBindVao(vaoB);vbB=glBuf();glBind(AB,vbB);glAttr(0,3,FLT,0,24,0,0);glAttr(1,3,FLT,0,24,12,0);
   pW=load(VS_W,FS_W);pI=load(VS_I,FS_I);pH=load(VS_H,FS_H);pS=load(VS_F,FS_S);pG=load(VS_G,FS_G);
+#ifdef V2
+  pN=load(VS_N,FS_N);zN=glProg(VS_N,FS_Z,nullptr,nullptr);zNv=glLoc(zN,"uVP");zNb=glLoc(zN,"uB[0]");
+#endif
+ 
   
 #ifdef V2
   pV=load(VS_V,FS_V);uPSl=glLoc(pV.p,"uPS");zV=glProg(VS_V,FS_Z,nullptr,nullptr);zVv=glLoc(zV,"uVP");
