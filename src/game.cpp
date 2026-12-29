@@ -65,7 +65,17 @@ static void emitBox(const Box&b){float bev=b.bev;V3 s=b.b-b.a;float mn=Min(s.x,M
 struct IV{float p[3],n[3];};static IV iv[60000];static int niv;struct Shape{int vao,n,ib;};static Shape shp[15];
 struct Inst{float r[12];float c[4];};static Inst ins[15][NF][2300];static int nin[15][NF]; // [şekil][kat]
 enum{CYL,SPH,LEAF,CUP,PINE,TUFT,CAR,CARG,VAN,VANG,BOX,SBOX,SCYL,SSPH,BISC,NSH};
-static void put(int fl,int s,const M&m,V3 c,int mat){Inst&i=ins[s][fl][nin[s][fl]<2299?nin[s][fl]++:2299];for(int k=0;k<12;k++)i.r[k]=m.m[k];i.c[0]=c.x;i.c[1]=c.y;i.c[2]=c.z;i.c[3]=mat;}
+#ifdef V2
+#include "v2.h"
+#define V2ON true
+#else
+#define V2ON false
+#endif
+static void put(int fl,int s,const M&m,V3 c,int mat){
+#ifdef V2
+  if(v2init&&fl==0&&m.m[3]>-7&&m.m[3]<7&&m.m[11]<6.05f)return;
+#endif
+  Inst&i=ins[s][fl][nin[s][fl]<2299?nin[s][fl]++:2299];for(int k=0;k<12;k++)i.r[k]=m.m[k];i.c[0]=c.x;i.c[1]=c.y;i.c[2]=c.z;i.c[3]=mat;}
 static void lathe(const float*r,const float*y,int n,int seg){for(int i=0;i<n-1;i++){float dr=r[i+1]-r[i],dy=y[i+1]-y[i],l=Sqrt(dr*dr+dy*dy)+1e-6f;for(int s=0;s<seg;s++){float a=6.28319f*s/seg,b=6.28319f*(s+1)/seg;float ca=jcos(a),sa=jsin(a),cb=jcos(b),sb=jsin(b);
     IV v[4]={{{r[i]*ca,y[i],r[i]*sa},{ca*dy/l,-dr/l,sa*dy/l}},{{r[i]*cb,y[i],r[i]*sb},{cb*dy/l,-dr/l,sb*dy/l}},{{r[i+1]*ca,y[i+1],r[i+1]*sa},{ca*dy/l,-dr/l,sa*dy/l}},{{r[i+1]*cb,y[i+1],r[i+1]*sb},{cb*dy/l,-dr/l,sb*dy/l}}};
     int o[6]={0,2,1,1,2,3};for(int k:o)iv[niv++]=v[k];}}}
@@ -385,28 +395,39 @@ static void upd(float dt){gT+=dt;cabin(dt);if(namT>0){namT-=dt;if(namT<=0){namT=
   static int lst=0;int st_=nr>=1000?itemState(nr-1000):0;if(nr!=near||st_!=lst){lst=st_;near=nr;uiAct(nr<0?"":nr>=1000?itemTxt(nr-1000):nr==101?"Okumaya başla":nr>=200?"Konuş":nearTxt(nr));}
   if(talking>=0){V3 d=ppl[talking].p-pl;float a=adiff(jatan2(d.x,-d.z),yaw);yaw+=a*Min(1,dt*4);float hy=(ppl[talking].pose==STAND?1.6f*ppl[talking].h:ppl[talking].pose==FLOOR?.85f:1.2f)-1.62f;d.y=0;pitch+=(jatan2(hy,len(d))-pitch)*Min(1,dt*4);if(len(d)>3.2f){talking=-1;uiSay("","");}}}
 // ---- çizim ----
-static int shTex[3],shFbo[3],cubeT[NR+1],vaoG,vaoB,vbB;static M4 SM[NF];static const float LV[NF]={0,.05f,.03f,.08f,.065f,-.01f,-.01f,0},EXD[NR+1]={1.35f,1.3f,1.5f,1.35f,1.5f,2.1f,1.5f, 1.35f,1.35f, 1.7f,1.9f, 1.5f,1.8f,1.45f, 1.45f,1.45f,1.45f,1.45f,1.5f,1.25f,1.25f, .31f,.31f,.43f},EXN[NR+1]={2.f,2.f,2.1f,2.f,2.2f,3.f,2.2f, 1.9f,2.f, 2.2f,2.6f, 1.9f,2.3f,2.f, 2.1f,2.1f,2.1f,2.1f,2.1f,1.7f,1.7f, 3.f,1.7f,1};static float expo=1;static int slotN=0;static V3 roomC(int k){V3 c=(rooms[k].a+rooms[k].b)*.5f;if(k==22)c.z=4;if(k==21)c={7,0,4.5f};if(k==23)c={0,0,0};c.y=FYof(rooms[k].floor)+1.5f;return c;}static int roomAt(int fl,V3 e){for(int k=R0[fl];k<R0[fl+1];k++){const Room&r=rooms[k];if(e.x>r.a.x-.12f&&e.x<r.b.x+.12f&&e.z>r.a.z-.12f&&e.z<r.b.z+.12f)return k;}static const int df[8]={2,7,9,12,18,21,22,23};return df[fl];}static V3 SD;static const int SHS=2048,CUBE=256;
+static int shTex[4],shFbo[4],cubeT[NR+1],vaoG,vaoB,vbB;static M4 SM[NF];static const float LV[NF]={0,.05f,.03f,.08f,.065f,-.01f,-.01f,0},EXD[NR+1]={1.35f,1.3f,1.5f,1.35f,1.5f,2.1f,1.5f, 1.35f,1.35f, 1.7f,1.9f, 1.5f,1.8f,1.45f, 1.45f,1.45f,1.45f,1.45f,1.5f,1.25f,1.25f, .31f,.31f,.43f},EXN[NR+1]={2.f,2.f,2.1f,2.f,2.2f,3.f,2.2f, 1.9f,2.f, 2.2f,2.6f, 1.9f,2.3f,2.f, 2.1f,2.1f,2.1f,2.1f,2.1f,1.7f,1.7f, 3.f,1.7f,1};static float expo=1;static int slotN=0;static V3 roomC(int k){V3 c=(rooms[k].a+rooms[k].b)*.5f;if(k==22)c.z=4;if(k==21)c={7,0,4.5f};if(k==23)c={0,0,0};c.y=FYof(rooms[k].floor)+1.5f;return c;}static int roomAt(int fl,V3 e){for(int k=R0[fl];k<R0[fl+1];k++){const Room&r=rooms[k];if(e.x>r.a.x-.12f&&e.x<r.b.x+.12f&&e.z>r.a.z-.12f&&e.z<r.b.z+.12f)return k;}static const int df[8]={2,7,9,12,18,21,22,23};return df[fl];}static V3 SD;static const int SHS=2048,CUBE=V2ON?512:256;
 struct Cam{V3 e;float yaw,pitch,fov,as;};struct CamM{M4 vp;V3 r,u,f;float tx,ty;};
 static CamM camOf(const Cam&c){M m=ry(c.yaw)*rx(c.pitch);CamM o;o.r={m.m[0],m.m[4],m.m[8]};o.u={m.m[1],m.m[5],m.m[9]};o.f={-m.m[2],-m.m[6],-m.m[10]};o.vp=mul(persp(c.fov,c.as,.06f,180),viewOf(c.e,o.r,o.u,o.f));o.ty=jsin(c.fov/2)/jcos(c.fov/2);o.tx=o.ty*c.as;return o;}
 static M4 sunM(int fl,V3 at={7,0,5}){V3 f=SD*-1;V3 r=norm(cross(f,V3{0,1,0})),u=cross(r,f);V3 c={at.x,FYof(fl)+1.5f,at.z};float h=15,d=40;if(fl==7){c={1,-139,1};h=17;d=45;}if(fl==6){c={Clamp(at.x,-14,14),-117,at.z>24?34.f:at.z+4};h=26;d=80;}{float px=2*h/2048;float a=dot(c,r),b=dot(c,u);c=c+r*((int)(a/px)*px-a)+u*((int)(b/px)*px-b);}M4 v=viewOf(c,r,u,f);M4 o={{1/h,0,0,0,0,1/h,0,0,0,0,-1/d,0,0,0,0,1}};return mul(o,v);}
 static void drawInst(int fl,int prog){for(int s=0;s<(prog?SBOX:NSH);s++){int n=nin[s][fl];if(!n)continue;bool two=s==LEAF||s==TUFT||s==PINE||s==BISC;if(two)glDis(CULL);glBindVao(shp[s].vao);glBind(AB,shp[s].ib);glData(AB,ins[s][fl],n*sizeof(Inst),DYN);glDrawI(TRI,shp[s].n,n);if(two)glEn(CULL);}(void)prog;}
 static void drawPeople(int fl,bool z,V3 eye,V3 fw){glBindVao(vaoH);for(int i=0;i<nP;i++){Person&q=ppl[i];if(!q.on||q.fl!=fl)continue;V3 dd=q.p+V3{0,1,0}-eye;float ds=len(dd);if(!z&&dot(dd,fw)<-1.2f)continue;int lod=z?(ds<4?1:2):ds<2.6f?0:ds<6.5f?1:2;glU4v(z?zHb:pH.B,q.B,39);if(!z){float pal[18]={q.skin.x,q.skin.y,q.skin.z,q.shirt.x,q.shirt.y,q.shirt.z,q.pants.x,q.pants.y,q.pants.z,fl>=6&&i%3?.70f:.03f,fl>=6&&i%3?.70f:.03f,fl>=6&&i%3?.68f:.034f,q.hair.x,q.hair.y,q.hair.z,.07f,.035f,.018f};glU3v(pH.Pal,pal,6);glU4(pH.Tr,q.beard,q.cap,q.vest,q.vestc);float b=gT*.27f+q.ph;b-=(int)b;glU1f(pH.Blink,b<.035f?1:0);}glDrawE(TRI,lodI[lod+1]-lodI[lod],U32T,lodI[lod]*4);}}
-static void shadowPass(int fl,V3 eye,int slot=0){SM[fl]=sunM(fl,eye);glFbo(shFbo[slot]);glDis(CULL);glView(0,0,SHS,SHS);glColMask(0);glMask(1);glClr(0x100);glEn(DEPTH);glEn(POLY);glPoly(1.5f,3);glUse(zW);glM4(zWv,SM[fl].m);glBindVao(vaoW);SM[fl]=SM[fl];if(fl!=7)glDraw(TRI,roomFirst[R0[fl]],roomFirst[R0[fl+1]]-roomFirst[R0[fl]]);
-  glUse(zI);glM4(zIv,SM[fl].m);drawInst(fl,zI);glUse(zH);glM4(zHv,SM[fl].m);drawPeople(fl,true,eye,{0,0,0});glDis(POLY);glColMask(1);}
+static void shadowPass(int fl,V3 eye,int slot=0){SM[fl]=sunM(fl,eye);glFbo(shFbo[slot]);glDis(CULL);glView(0,0,SHS,SHS);glColMask(0);glMask(1);glClr(0x100);glEn(DEPTH);glEn(POLY);glPoly(1.5f,3);glUse(zW);glM4(zWv,SM[fl].m);glBindVao(vaoW);SM[fl]=SM[fl];if(fl!=7&&slot!=3)glDraw(TRI,roomFirst[R0[fl]],roomFirst[R0[fl+1]]-roomFirst[R0[fl]]);
+  glUse(zI);glM4(zIv,SM[fl].m);if(slot!=3)drawInst(fl,zI);glUse(zH);glM4(zHv,SM[fl].m);drawPeople(fl,true,eye,{0,0,0});glDis(POLY);glColMask(1);}
 static void setP(Prog&p,const Cam&c,const CamM&m,int fl,float cube,int room){glUse(p.p);glM4(p.VP,m.vp.m);glU3(p.Eye,c.e.x,c.e.y,c.e.z);glU3(p.Sun,SD.x,SD.y,SD.z);glU1f(p.Time,gT);glM4(p.SM,SM[fl].m);glU1f(p.Cube,cube);glU1f(p.Fy,FYof(fl));glU1i(p.Fl,fl);
   glU1f(p.Day,cube>.5f?1:dayK);glU1f(p.Out,fl>=6);glU1f(p.Lv,LV[fl]);glU1f(p.Exp,expo);glU1f(p.Lamp,lampOn[fl]?1:0);{float k=cube>.5f?1:Clamp((dayK-.35f)/.65f,0,1);glU3(p.SunC,9.5f*k,7.4f*k*(.45f+.55f*k),4.9f*k*(.2f+.8f*k));}auto R=rooms[room];V3 a=R.a,b=R.b;V3 mc=roomC(room);glU3(p.Ba,a.x,a.y,a.z);glU3(p.Bb,b.x,b.y,b.z);glU3(p.Bc,mc.x,mc.y,mc.z);glTex(2,TC,cubeT[room]);}
 static float bl[MAXP*6*6];static float gb[160*18];static int vbG;
 static int glassGeo(int fl){int n=0;auto quad=[&](V3 a,V3 b,float h){float v[18]={a.x,a.y,a.z,b.x,b.y,b.z,b.x,b.y+h,b.z,a.x,a.y,a.z,b.x,b.y+h,b.z,a.x,a.y+h,a.z};if(n<155*6){for(int i=0;i<18;i++)gb[n*3+i]=v[i];n+=6;}};if(fl==0)quad({0,0,0},{0,0,6},3);
   for(int i=0;i<nHg;i++){Hinge&h=hg[i];if(h.kind!=K_DOOR)continue;V3 o=h.h;if(h.fl!=fl){if(fl!=6||h.mat!=20)continue;o=o+(h.fl==3?OFF0:OFF1);}V3 d={jcos(h.yaw),0,jsin(h.yaw)};o=o-d*(doorEase(h.t)*h.w*.965f);quad(o+d*.045f+V3{0,.07f,0},o+d*(h.w-.045f)+V3{0,.07f,0},h.hh-.12f);}return n;}
 static void world(const Cam&c,int fl,float cube,int slot=0,int flags=0){CamM m=camOf(c);int er=roomAt(fl,c.e);float keep=expo;{float t=Mix(EXN[er],EXD[er],dayK);static int lf=-1;if(flags&1)expo=fl==6?t*1.35f:t;else if(flags&4)expo=t;else{if(fl!=lf||Abs(t-expo)>1.8f)expo=t;else expo+=(t-expo)*.05f;lf=fl;keep=expo;}}glTex(1,T2,shTex[slot]);glTex(0,T2,glLM(fl));glTex(8,T2,glLN(fl));glTex(3,T3,glProbe());glTex(4,T2,glAtlas());glEn(DEPTH);glEn(CULL);glMask(1);
-  int r0=R0[fl],r1=R0[fl+1];for(int r=r0;r<r1;r++){setP(pW,c,m,fl,cube,r);glBindVao(vaoW);if((flags&1)&&fl==6){glDraw(TRI,roomFirst[r],vmk[0]-roomFirst[r]);glDraw(TRI,vmk[1],vmk[2]-vmk[1]);glDraw(TRI,vmk[3],vmk[4]-vmk[3]);}else glDraw(TRI,roomFirst[r],roomFirst[r+1]-roomFirst[r]);}
+  int r0=R0[fl]+(V2ON&&fl==0?2:0),r1=R0[fl+1];for(int r=r0;r<r1;r++){setP(pW,c,m,fl,cube,r);glBindVao(vaoW);if((flags&1)&&fl==6){glDraw(TRI,roomFirst[r],vmk[0]-roomFirst[r]);glDraw(TRI,vmk[1],vmk[2]-vmk[1]);glDraw(TRI,vmk[3],vmk[4]-vmk[3]);}else glDraw(TRI,roomFirst[r],roomFirst[r+1]-roomFirst[r]);}
+#ifdef V2
+  auto v2=[&](int pass){if(fl!=0||!v2ready())return;glTex(1,T2,shTex[slot?slot:3]);glTex(5,T2,slot==1?glAtlas():glTvTex());setP(pV,c,m,fl,cube,er);glU1f(uPSl,slot==0?1:0);v2draw(pV.p,pass);glTex(1,T2,shTex[slot]);};v2(0);
+#endif
   setP(pI,c,m,fl,cube,er);drawInst(fl,0);
   if(cube<.5f){setP(pH,c,m,fl,cube,er);drawPeople(fl,false,c.e,m.f);}
-  setP(pS,c,m,fl,cube,er);V3 a=m.r*m.tx,b=m.u*m.ty;glU3(pS.F,m.f.x,m.f.y,m.f.z);glU3(pS.R,a.x,a.y,a.z);glU3(pS.U,b.x,b.y,b.z);glDFunc(0x203);glMask(0);if(!(flags&2))glDraw(TRI,0,3);glDFunc(0x201);
+  setP(pS,c,m,fl,cube,er);V3 a=m.r*m.tx,b=m.u*m.ty;glU3(pS.F,m.f.x,m.f.y,m.f.z);glU3(pS.R,a.x,a.y,a.z);glU3(pS.U,b.x,b.y,b.z);
+#ifdef V2
+  v2sky(pS.p,fl==0&&v2ready());
+#endif
+  glDFunc(0x203);glMask(0);if(!(flags&2))glDraw(TRI,0,3);glDFunc(0x201);
   if(cube<.5f){ // temas gölgeleri
     int n=0;for(int i=0;i<nP;i++){Person&q=ppl[i];if(!q.on||q.fl!=fl)continue;float y=q.p.y+.016f,rr=q.pose==STAND||q.pose==WALK?.36f:.45f,k=.6f;static const float cx[6]={-1,1,1,-1,1,-1},cz[6]={1,1,-1,1,-1,-1};for(int v=0;v<6;v++){float*o=bl+n*6;n++;o[0]=q.p.x+cx[v]*rr;o[1]=y;o[2]=q.p.z+cz[v]*rr;o[3]=cx[v];o[4]=cz[v];o[5]=k;}}
     glEn(BLEND);glBlend(0x302,0x303);glUse(pB);glM4(pBv,m.vp.m);glBindVao(vaoB);glBind(AB,vbB);glData(AB,bl,n*24,DYN);glDraw(TRI,0,n);
-    {int n=glassGeo(fl);if(n){glDis(CULL);setP(pG,c,m,fl,cube,er);glBindVao(vaoG);glBind(AB,vbG);glData(AB,gb,n*12,DYN);glDraw(TRI,0,n);glEn(CULL);}}glDis(BLEND);}
+    {int n=glassGeo(fl);if(n){glDis(CULL);setP(pG,c,m,fl,cube,er);glBindVao(vaoG);glBind(AB,vbG);glData(AB,gb,n*12,DYN);glDraw(TRI,0,n);glEn(CULL);}}
+#ifdef V2
+    v2(1);
+#endif
+    glDis(BLEND);}
   glMask(1);expo=keep;}
 static Cam secCam(int k,float as){static const float C[8][5]={{-.35f,2.75f,5.65f,-.95f,-.40f},{-6.7f,2.35f,9.6f,1.46f,-.22f},{6.75f,2.28f,8.2f,-.54f,-.30f},{20.7f,2.6f,7.35f,-1.57f,-.20f},{6.7f,2.8f,8.8f,-.75f,-.42f},{20.7f,3.3f,8.8f,-1.12f,-.24f},{-11.f,6.5f,-9.f,2.75f,-.12f},{-15.f,6.5f+SLP,49.5f,.85f,-.22f}};const float*q=C[k];return{{q[0],FYof(CF[k])+q[1],q[2]},q[3],q[4],1.22f,as};}
 EX void resize(int w,int h){W=w;Ht=h;glScene(w,h);}
@@ -418,9 +439,13 @@ EX void init(){
   vaoG=glVao();glBindVao(vaoG);vbG=glBuf();glBind(AB,vbG);glAttr(0,3,FLT,0,12,0,0);
   vaoB=glVao();glBindVao(vaoB);vbB=glBuf();glBind(AB,vbB);glAttr(0,3,FLT,0,24,0,0);glAttr(1,3,FLT,0,24,12,0);
   pW=load(VS_W,FS_W);pI=load(VS_I,FS_I);pH=load(VS_H,FS_H);pS=load(VS_F,FS_S);pG=load(VS_G,FS_G);
+  
+#ifdef V2
+  pV=load(VS_V,FS_V);uPSl=glLoc(pV.p,"uPS");
+#endif
   zW=glProg(VS_W,FS_Z,nullptr,nullptr);zWv=glLoc(zW,"uVP");zI=glProg(VS_I,FS_Z,nullptr,nullptr);zIv=glLoc(zI,"uVP");zH=glProg(VS_H,FS_Z,nullptr,nullptr);zHv=glLoc(zH,"uVP");zHb=glLoc(zH,"uB[0]");
   pB=glProg(VS_B,FS_B,nullptr,nullptr);pBv=glLoc(pB,"uVP");pBl=glProg(VS_F,FS_BL,nullptr,nullptr);uBlT=glLoc(pBl,"uT");uBlD=glLoc(pBl,"uD");pC=glProg(VS_F,FS_C,nullptr,nullptr);uCT=glLoc(pC,"uT");uCT2=glLoc(pC,"uT2");uCD=glLoc(pC,"uD");
-  SD=norm(SUN);for(int f=0;f<3;f++){shTex[f]=glDepthTex(SHS);shFbo[f]=glFboDepth(shTex[f]);}for(int f=0;f<NF;f++)SM[f]=sunM(f);
+  SD=norm(SUN);for(int f=0;f<(V2ON?4:3);f++){shTex[f]=glDepthTex(SHS);shFbo[f]=glFboDepth(shTex[f]);}for(int f=0;f<NF;f++)SM[f]=sunM(f);
   story();for(int i=0;i<nP;i++)pose(ppl[i]);
   for(int k=0;k<=NR;k++)cubeT[k]=glCubeRT(CUBE);
   for(int k=0;k<=NR;k++){int fl=rooms[k].floor;V3 c=roomC(k);if(R0[fl]==k)shadowPass(fl,c);
@@ -429,10 +454,22 @@ EX void init(){
     for(int f=0;f<6;f++){glFbo(glFboCube(cubeT[k],f,CUBE));glView(0,0,CUBE,CUBE);glColMask(1);glMask(1);glClr(0x4100);glTex(2,TC,cubeT[(k+1)%(NR+1)]);
       CamM m;m.f=F[f];m.u=U[f];m.r=cross(F[f],U[f]);m.tx=m.ty=1;m.vp=mul(persp(1.570796f,1,.05f,60),viewOf(c,m.r,m.u,m.f));Cam cc={c,0,0,1.57f,1};
       glTex(1,T2,shTex[0]);glTex(0,T2,glLM(fl));glTex(8,T2,glLN(fl));glTex(3,T3,glProbe());glTex(4,T2,glAtlas());glTex(5,T2,glAtlas());glEn(DEPTH);glDis(CULL);
-      auto use=[&](Prog&p){setP(p,cc,m,fl,1,k);glTex(2,TC,cubeT[(k+1)%(NR+1)]);};use(pW);glBindVao(vaoW);int r0=R0[fl],r1=R0[fl+1];glDraw(TRI,roomFirst[r0],roomFirst[r1]-roomFirst[r0]);use(pI);drawInst(fl,0);
-      use(pS);glU3(pS.F,m.f.x,m.f.y,m.f.z);glU3(pS.R,m.r.x,m.r.y,m.r.z);glU3(pS.U,m.u.x,m.u.y,m.u.z);glDFunc(0x203);glMask(0);glDraw(TRI,0,3);glDFunc(0x201);glMask(1);}
+      auto use=[&](Prog&p){setP(p,cc,m,fl,1,k);glTex(2,TC,cubeT[(k+1)%(NR+1)]);};use(pW);glBindVao(vaoW);int r0=R0[fl]+(V2ON&&fl==0?2:0),r1=R0[fl+1];glDraw(TRI,roomFirst[r0],roomFirst[r1]-roomFirst[r0]);
+#ifdef V2
+      if(fl==0&&v2ready()){use(pV);glU1f(uPSl,0);v2draw(pV.p,0);}
+#endif
+      use(pI);drawInst(fl,0);
+      use(pS);
+#ifdef V2
+      v2sky(pS.p,fl==0&&v2ready());
+#endif
+      glU3(pS.F,m.f.x,m.f.y,m.f.z);glU3(pS.R,m.r.x,m.r.y,m.r.z);glU3(pS.U,m.u.x,m.u.y,m.u.z);glDFunc(0x203);glMask(0);glDraw(TRI,0,3);glDFunc(0x201);glMask(1);}
     glCubeMip(cubeT[k]);}
-  for(int s=0;s<NSH;s++)for(int f=0;f<NF;f++)baseIn[s][f]=nin[s][f];}
+  for(int s=0;s<NSH;s++)for(int f=0;f<NF;f++)baseIn[s][f]=nin[s][f];
+#ifdef V2
+  v2init=false;
+#endif
+}
 #include "draw.h"
 static int fr=0;
 EX void frame(float dt){dt=Clamp(dt,0,.05f);upd(dt);fr++;
@@ -461,7 +498,7 @@ EX void frame(float dt){dt=Clamp(dt,0,.05f);upd(dt);fr++;
   else if(camMode){c=secCam(camMode-1,W/Ht);if(c.as<1.3f)c.fov=1.35f;c.yaw+=jsin(gT*.25f)*(c.as<1.3f?.45f:camMode==3?.07f:.22f);}else{float fv=W>Ht?1.08f:1.25f;c={{pl.x,pl.y+(seatT>0?.98f:eyeH)+jsin(bob*8.7f)*.012f,pl.z},yaw,pitch,fv,W/Ht};if(rideT>.8f&&rideT<2.5f)c.e.y+=jsin(gT*41)*.0016f;g_ty=jsin(fv/2)/jcos(fv/2);g_tx=g_ty*c.as;}
   if(shotN>0&&namT<=0){shotI=shotQ[0];shotN--;for(int i=0;i<shotN;i++)shotQ[i]=shotQ[i+1];takeShot();}
   if(tv){int k=0;for(int i=0;i<8;i++)if(CF[i]==tf_){k=i;break;}Cam q=secCam(k,16/9.f);shadowPass(tf_,q.e,1);glTex(5,T2,glAtlas());glFbo(glTvFbo());glView(0,0,640,360);glMask(1);glColMask(1);glClr(0x4100);world(q,tf_,0,1,4);}
-  shadowPass(vf,c.e,0);if(pre>=0){Cam q=c;q.e=q.e+off;shadowPass(pre,q.e,2);}
+  shadowPass(vf,c.e,0);if(V2ON&&vf==0)shadowPass(0,c.e,3);if(pre>=0){Cam q=c;q.e=q.e+off;shadowPass(pre,q.e,2);}
   glFbo(glSceneFbo());glView(0,0,W,Ht);glColMask(1);glMask(1);glClr(0x4100);glTex(5,T2,glTvTex());if(pre>=0){Cam q=c;q.e=q.e+off;world(q,pre,0,2,1);glMask(1);glClr(0x100);if(vf==6)doorMask(c);}world(c,vf,0,0,pre==6?2:0);glResolve();
   glDis(DEPTH);glDis(CULL);int bw=W/4,bh=Ht/4;glUse(pBl);glU1i(uBlT,6);glView(0,0,bw,bh);auto ps=[&](int dst,int tex,float x,float y,float z){glFbo(glBloomFbo(dst));glTex(6,T2,tex);glU4(uBlD,x,y,z,0);glDraw(TRI,0,3);};
   ps(0,glSceneTex(),1/W,1/Ht,1);for(int i=0;i<3;i++){float k=1+i*1.6f;ps(1,glBloomTex(0),k/bw,0,0);ps(0,glBloomTex(1),0,k/bh,0);}

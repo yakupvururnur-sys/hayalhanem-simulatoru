@@ -13,4 +13,7 @@ for k in[f'lm{i}'for i in range(6)]+[f'ln{i}'for i in range(6)]:
 o['campus']=b(open('web/campus.jpg','rb').read())
 open('assets.js','w').write('// build.sh üretir\nconst ASSETS={'+',\n'.join(f'{k}:"{v}"' for k,v in o.items())+'};\n')
 P
+if [ -f v2/oda.bin ]; then C2=$(grep -o 'clang++ --target.*' build.sh | head -1 | sed 's#-o build/game.wasm#-DV2 -o build/game2.wasm#'); eval "$C2"; python3 -c "
+import base64,re
+s=open('assets.js').read();w=base64.b64encode(open('build/game2.wasm','rb').read()).decode();s=re.sub(r'wasm:\"[^\"]*\"',lambda m:'v2:1,wasm:\"'+w+'\"',s,count=1);open('v2/assets.js','w').write(s)"; cp web/index.html web/shell.js v2/; fi
 cp web/index.html web/shell.js .; touch .nojekyll; ls -la assets.js build/game.wasm

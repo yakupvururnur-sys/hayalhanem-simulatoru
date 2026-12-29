@@ -1,5 +1,10 @@
 // Ortak dünya tanımı: hem oyun (wasm) hem ışık hesaplayıcı (tools/bake.cpp) kullanır.
 #pragma once
+#ifdef V2
+#define V2W true
+#else
+#define V2W false
+#endif
 typedef unsigned char u8; typedef unsigned int u32;
 struct V3{float x,y,z;};
 static inline V3 operator+(V3 a,V3 b){return{a.x+b.x,a.y+b.y,a.z+b.z};}
@@ -128,10 +133,10 @@ static void buildWorld(){
   wall(1,7.125f,.25f,0,6,0,0,WALL,0);raw({6.985f,FY,0},{7.0f,FY+H,6},{.40f,.395f,.385f},M_BETON).solid=0;
   {Open o[]={{.7f,1.7f,0,2.15f}};wall(0,6.075f,.15f,0,7,o,1,WALL,0);}
   dway(0,6.075f,.7f,.15f,DOORC,-1);sw(1.95f,5.985f);reg(K_TV,{6.9f,1.6f,3.2f});reg(K_BOARD,{-4.0f,1.5f,5.95f});
-  {Place d={4.3f,1.75f,2};B(d,0,.67f,0,2.2f,.085f,.92f,{.33f,.165f,.075f},M_WOOD,.012f);for(int q=-1;q<2;q+=2){B(d,q*.92f,0,0,.06f,.67f,.80f,BLACK,M_METAL,.008f);}B(d,0,.30f,-.34f,1.8f,.34f,.02f,BLACK,M_METAL,.004f);monitor(d,-.45f,-.12f,9);keyb(d,-.45f,.18f);
+  {Place d={4.3f,1.75f,V2W?0:2};B(d,0,.67f,0,2.2f,.085f,.92f,{.33f,.165f,.075f},M_WOOD,.012f);for(int q=-1;q<2;q+=2){B(d,q*.92f,0,0,.06f,.67f,.80f,BLACK,M_METAL,.008f);}B(d,0,.30f,-.34f,1.8f,.34f,.02f,BLACK,M_METAL,.004f);monitor(d,-.45f,-.12f,9);keyb(d,-.45f,.18f);
    B(d,.55f,.75f,.05f,.30f,.025f,.22f,{.75f,.73f,.68f},M_PLASTIC,.003f);B(d,.56f,.775f,.04f,.22f,.02f,.29f,{.10f,.22f,.18f},M_LEATHER,.004f);
-   B(d,.0f,.75f,-.30f,.34f,.07f,.05f,WAL,M_WOOD);Place c={4.6f,.95f,2};chair(c,{.06f,.06f,.065f});}
-  {Place a={3.5f,3.35f,0},b={5.0f,3.35f,0};(void)b;Place sf={3.1f,3.75f,1};(void)a;Box*k0=&boxes[nBox];sofa({4.25f,4.0f,0},2.1f,COGN);for(Box*q=k0;q<&boxes[nBox];q++)if(q->mat==M_FABRIC)q->mat=M_LEATHER;(void)sf;chair({2.55f,2.75f,1},{.05f,.05f,.055f});sideT(5.75f,3.95f);}
+   B(d,.0f,.75f,-.30f,.34f,.07f,.05f,WAL,M_WOOD);Place c={V2W?4.15f:4.6f,V2W?2.72f:.95f,V2W?0:2};chair(c,{.06f,.06f,.065f});}
+  {Place a={3.5f,3.35f,0},b={5.0f,3.35f,0};(void)b;Place sf={3.1f,3.75f,1};(void)a;Box*k0=&boxes[nBox];sofa({V2W?4.35f:4.25f,V2W?4.35f:4.0f,0},2.1f,COGN);for(Box*q=k0;q<&boxes[nBox];q++)if(q->mat==M_FABRIC)q->mat=M_LEATHER;(void)sf;chair({2.55f,2.75f,1},{.05f,.05f,.055f});sideT(V2W?5.86f:5.75f,V2W?4.35f:3.95f);}
   {Place t={6.97f,3.2f,3};B(t,0,1.12f,0,1.84f,1.06f,.04f,BLACK,M_PLASTIC,.008f);Box&b=B(t,0,1.15f,-.02f,1.78f,1.0f,.02f,BLACK,M_TV,0);texd(b,254,faceOf(t,4));
    B(t,0,0,-.22f,1.8f,.45f,.40f,OAK,M_WOOD,.01f);B(t,0,.12f,-.425f,.01f,.30f,.01f,BLACK,M_PLASTIC,0);}
   {Place s={4.6f,5.83f,0};shelf(s,3.4f,6,WAL,7);}
